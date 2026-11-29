@@ -1132,6 +1132,7 @@ I18N.add([
 I18N.add([
   /* v0.9.40 presenças do mês */
   ["Presenças do mês", "Monthly presence", "Presenze del mese"],
+  ["Mês a imprimir", "Month to print", "Mese da stampare"],
   ["Gantt das pessoas CCM em Luanda · A4 horizontal", "Gantt of CCM people in Luanda · A4 landscape", "Gantt delle persone CCM a Luanda · A4 orizzontale"],
   ["Janeiro", "January", "Gennaio"], ["Fevereiro", "February", "Febbraio"], ["Março", "March", "Marzo"], ["Abril", "April", "Aprile"],
   ["Maio", "May", "Maggio"], ["Junho", "June", "Giugno"], ["Julho", "July", "Luglio"], ["Agosto", "August", "Agosto"],
@@ -2299,7 +2300,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.40 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.41 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -3106,9 +3107,19 @@ var PRW = null;
 function prMon(s) { var d = ymd(s), k = (d.getDay() + 6) % 7; return addDays(s, -k); }
 /* v0.9.40: il mese di una settimana è quello del giovedì */
 function prMid(mon) { return addDays(mon, 3); }
+/* v0.9.41: mese scelto per «Presenças do mês» (primo giorno, yyyy-mm-01) */
+var PRM = null;
+function prMonthFirst(s) { return String(s).slice(0, 8) + '01'; }
+function prMonthAdd(first, n) { var d = ymd(first); d = new Date(d.getFullYear(), d.getMonth() + n, 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-01'; }
+function prMonthOptions(sel) {
+  var base = prMonthFirst((ALL && ALL.today) || todayYmd()), h = '';
+  for (var i = -6; i <= 12; i++) { var m = prMonthAdd(base, i); h += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + esc(prMonthTxt(m)) + '</option>'; }
+  return h;
+}
 function prMonthTxt(s) { var M = MS_MES, d = ymd(s); return I18N.tr(M[d.getMonth()]) + ' ' + d.getFullYear(); }
 function screenPrint(mon) {
   PRW = mon || PRW || prMon((ALL && ALL.today) || todayYmd());
+  PRM = prMonthFirst(prMid(PRW));
   loadingPage('Impressões', 'Semana de ' + dmy(PRW));
   call('apiPrintWeek', S.token, PRW).then(function (r) {
     var h = bhead('Impressões', dmy(r.mon) + ' – ' + dmy(r.sun)) + '<div class="body">' +
@@ -3117,7 +3128,9 @@ function screenPrint(mon) {
       /* v0.9.39: agenda da semana (griglia aree × giorni + presenze dei formatori CCM) */
       '<button class="abtn" id="prAg" style="margin-top:8px"><span class="ic">🗓️</span><span><b>' + esc(I18N.tr('Agenda da semana')) + '</b><br><small class="muted">' + esc(I18N.tr('Grelha por área e dia, formadores em Luanda · A4 horizontal, uma página')) + '</small></span></button>' +
       /* v0.9.40: presenze CCM del mese (Gantt), mese della settimana scelta */
-      '<button class="abtn" id="prPres" style="margin-top:8px"><span class="ic">👥</span><span><b>' + esc(I18N.tr('Presenças do mês')) + ' · ' + esc(prMonthTxt(prMid(PRW))) + '</b><br><small class="muted">' + esc(I18N.tr('Gantt das pessoas CCM em Luanda · A4 horizontal')) + '</small></span></button>' +
+      '<button class="abtn" id="prPres" style="margin-top:8px"><span class="ic">👥</span><span><b>' + esc(I18N.tr('Presenças do mês')) + '</b><br><small class="muted">' + esc(I18N.tr('Gantt das pessoas CCM em Luanda · A4 horizontal')) + '</small></span></button>' +
+      /* v0.9.41: mese da stampare (da 6 mesi prima a 12 dopo; di partenza quello della settimana scelta) */
+      '<div class="selectrow" style="margin-top:6px"><select class="sel" id="prMes" aria-label="' + esc(I18N.tr('Mês a imprimir')) + '">' + prMonthOptions(PRM) + '</select></div>' +
       '<div class="sec" style="margin-top:14px">' + esc(I18N.tr('Plano da semana por área (português)')) + '</div>';
     if (!r.areas.length) h += '<div class="empty">' + esc(I18N.tr('Sem actividades nesta semana.')) + '</div>';
     r.areas.forEach(function (a) {
@@ -3135,6 +3148,7 @@ function screenPrint(mon) {
     $('prSum').onclick = function () { open('SUMMARY', '', this); };
     $('prAg').onclick = function () { open('AGENDA', '', this); };
     $('prPres').onclick = function () { open('PRESENCE', '', this); };
+    $('prMes').onchange = function () { PRM = this.value; };
     Array.prototype.forEach.call(document.querySelectorAll('.prarea'), function (b) { b.onclick = function () { open('AREA', b.dataset.a, b); }; });
   }).catch(function (e) { errorPage('Impressões', '', e.message, function () { screenPrint(PRW); }); });
 }
@@ -3851,7 +3865,7 @@ function prPdf(kind, area, b) {
   if (b) { b.disabled = true; b.style.opacity = '.6'; }
   var done = function () { if (b) { b.disabled = false; b.style.opacity = ''; } };
   toast(I18N.tr('A preparar o PDF…'));
-  Promise.all([call('apiPrintData', S.token, kind, kind === 'PRESENCE' ? prMid(PRW) : PRW, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF)]).then(function (r) {
+  Promise.all([call('apiPrintData', S.token, kind, kind === 'PRESENCE' ? (PRM || prMonthFirst(prMid(PRW))) : PRW, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF)]).then(function (r) {
     var D = r[0];
     var doc = prBuildPdf(window.jspdf.jsPDF, D);
     var name = kind === 'PRESENCE' ? 'Presencas_CCM_' + D.mon.slice(0, 7).replace('-', '') + '.pdf' :
