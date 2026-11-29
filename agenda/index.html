@@ -1130,6 +1130,14 @@ I18N.add([
   ["Grelha por área e dia, formadores em Luanda · A4 horizontal, uma página", "Grid by area and day, trainers in Luanda · A4 landscape, one page", "Griglia per area e giorno, formatori a Luanda · A4 orizzontale, una pagina"]
 ]);
 I18N.add([
+  /* v0.9.40 presenças do mês */
+  ["Presenças do mês", "Monthly presence", "Presenze del mese"],
+  ["Gantt das pessoas CCM em Luanda · A4 horizontal", "Gantt of CCM people in Luanda · A4 landscape", "Gantt delle persone CCM a Luanda · A4 orizzontale"],
+  ["Janeiro", "January", "Gennaio"], ["Fevereiro", "February", "Febbraio"], ["Março", "March", "Marzo"], ["Abril", "April", "Aprile"],
+  ["Maio", "May", "Maggio"], ["Junho", "June", "Giugno"], ["Julho", "July", "Luglio"], ["Agosto", "August", "Agosto"],
+  ["Setembro", "September", "Settembre"], ["Outubro", "October", "Ottobre"], ["Novembro", "November", "Novembre"], ["Dezembro", "December", "Dicembre"]
+]);
+I18N.add([
   /* v0.9.39 aviso de privacidade */
   ["Aviso de privacidade", "Privacy notice", "Informativa privacy"],
   ["Privacidade", "Privacy", "Privacy"],
@@ -2291,7 +2299,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.39 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.40 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -3096,6 +3104,9 @@ function screenDpvPlan(id) {
    ============================================================ */
 var PRW = null;
 function prMon(s) { var d = ymd(s), k = (d.getDay() + 6) % 7; return addDays(s, -k); }
+/* v0.9.40: il mese di una settimana è quello del giovedì */
+function prMid(mon) { return addDays(mon, 3); }
+function prMonthTxt(s) { var M = MS_MES, d = ymd(s); return I18N.tr(M[d.getMonth()]) + ' ' + d.getFullYear(); }
 function screenPrint(mon) {
   PRW = mon || PRW || prMon((ALL && ALL.today) || todayYmd());
   loadingPage('Impressões', 'Semana de ' + dmy(PRW));
@@ -3105,6 +3116,8 @@ function screenPrint(mon) {
       '<button class="abtn" id="prSum"><span class="ic">📊</span><span><b>' + esc(I18N.tr('Resumo da semana')) + '</b><br><small class="muted">' + esc(I18N.tr('Síntese e detalhe · A4 horizontal')) + ' · ' + r.n + ' ' + esc(I18N.tr('actividades')) + '</small></span></button>' +
       /* v0.9.39: agenda da semana (griglia aree × giorni + presenze dei formatori CCM) */
       '<button class="abtn" id="prAg" style="margin-top:8px"><span class="ic">🗓️</span><span><b>' + esc(I18N.tr('Agenda da semana')) + '</b><br><small class="muted">' + esc(I18N.tr('Grelha por área e dia, formadores em Luanda · A4 horizontal, uma página')) + '</small></span></button>' +
+      /* v0.9.40: presenze CCM del mese (Gantt), mese della settimana scelta */
+      '<button class="abtn" id="prPres" style="margin-top:8px"><span class="ic">👥</span><span><b>' + esc(I18N.tr('Presenças do mês')) + ' · ' + esc(prMonthTxt(prMid(PRW))) + '</b><br><small class="muted">' + esc(I18N.tr('Gantt das pessoas CCM em Luanda · A4 horizontal')) + '</small></span></button>' +
       '<div class="sec" style="margin-top:14px">' + esc(I18N.tr('Plano da semana por área (português)')) + '</div>';
     if (!r.areas.length) h += '<div class="empty">' + esc(I18N.tr('Sem actividades nesta semana.')) + '</div>';
     r.areas.forEach(function (a) {
@@ -3121,6 +3134,7 @@ function screenPrint(mon) {
     var open = function (kind, area, b) { prPdf(kind, area || '', b); };
     $('prSum').onclick = function () { open('SUMMARY', '', this); };
     $('prAg').onclick = function () { open('AGENDA', '', this); };
+    $('prPres').onclick = function () { open('PRESENCE', '', this); };
     Array.prototype.forEach.call(document.querySelectorAll('.prarea'), function (b) { b.onclick = function () { open('AREA', b.dataset.a, b); }; });
   }).catch(function (e) { errorPage('Impressões', '', e.message, function () { screenPrint(PRW); }); });
 }
@@ -3534,7 +3548,140 @@ function prBuildAgendaPdf(jsPDF, D) {
   footer();
   return doc;
 }
+/* v0.9.40 · Presenças do mês: Gantt delle presenze CCM a Luanda (A4 orizzontale; più pagine se le persone non entrano) */
+function prBuildPresencePdf(jsPDF, D) {
+  var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true });
+  var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 18, A = D.assets || {};
+  var C = { red: [139, 0, 0], ink: [26, 26, 26], grey: [85, 85, 85], muted: [125, 133, 139], line: [214, 219, 223],
+    pink: [251, 236, 236], pinkB: [236, 196, 196], we: [236, 237, 239], hol: [222, 224, 228], orange: [214, 120, 0] };
+  var PAL = {
+    CARD: [[37, 99, 170], [229, 238, 250]], CS: [[170, 30, 38], [251, 233, 233]], 'ICU-AN': [[28, 118, 70], [228, 243, 234]],
+    'NUR-CL': [[108, 62, 160], [240, 232, 248]], 'NUR-COORD': [[0, 122, 134], [224, 243, 245]], PERF: [[190, 116, 0], [253, 242, 220]],
+    IMG: [[88, 64, 168], [236, 232, 249]], ACLS: [[200, 60, 20], [252, 236, 228]], BLS: [[200, 60, 20], [252, 236, 228]], GESTAO: [[80, 86, 92], [239, 241, 242]]
+  };
+  var col = function (c) { doc.setTextColor(c[0], c[1], c[2]); }, fill = function (c) { doc.setFillColor(c[0], c[1], c[2]); },
+    draw = function (c) { doc.setDrawColor(c[0], c[1], c[2]); }, font = function (st, sz) { doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); };
+  var img = function (k, x, y, h) { var a = A[k]; if (!a) return 0; try { doc.addImage(a.d, a.t, x, y, h * a.r, h, k, 'FAST'); } catch (e) {} return h * a.r; };
+  var fit = function (k, h, maxW) { var a = A[k]; if (!a) return { h: 0, w: 0 }; var w = Math.min(h * a.r, maxW); return { h: w / a.r, w: w }; };
+  function cut(s, w) { s = String(s || ''); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); return s.replace(/[\s,;·–-]+$/, '') + '…'; }
+  var nd = D.days.length, LAB = 150, GX = M + LAB, GW = W - M - GX, DW = GW / nd, FOOT = 30, TOPY = 42, page = 0;
+  var people = D.people || [], notes = D.notes || [];
+
+  function header() {
+    page++;
+    var t = A.top; if (t) doc.addImage(t.d, t.t, 0, 0, W, W / t.r, 'top', 'FAST');
+    var pg = fit('progetto', 22, 170); img('progetto', M, 10 + (22 - pg.h) / 2, pg.h);
+    var sp = fit('sponsor', 22, 130); img('sponsor', W - M - sp.w, 10 + (22 - sp.h) / 2, sp.h);
+    font('bold', 14); col(C.ink); doc.text('Presenças CCM em Luanda', W / 2, 21, { align: 'center' });
+    font('normal', 8.5); col(C.grey); doc.text(D.month + (page > 1 ? ' · continuação' : ''), W / 2, 32, { align: 'center' });
+  }
+  function footer() {
+    var pw = A.partner ? 16 * A.partner.r : 0; img('partner', W - M - pw, H - FOOT + 2, 16);
+    var b = A.bottom; if (b) doc.addImage(b.d, b.t, 0, H - 10, W, 10, 'bottom', 'FAST');
+    font('normal', 6.5); col(C.muted);
+    var fy = H - FOOT + 10, s0 = 'CHDCP Conecta · Masterplan Missioni · ' + D.stamp + ' · pág. ' + page, x = M;
+    doc.text(s0, x, fy); x += doc.getTextWidth(s0) + 14;
+    fill([229, 238, 250]); draw([37, 99, 170]); doc.setLineWidth(0.5); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); x += 22;
+    doc.text('missão confirmada', x, fy); x += doc.getTextWidth('missão confirmada') + 10;
+    fill([244, 245, 246]); draw([170, 175, 180]); doc.setLineDashPattern([2, 1.5], 0); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); doc.setLineDashPattern([], 0); x += 22;
+    doc.text('missão prevista', x, fy); x += doc.getTextWidth('missão prevista') + 10;
+    fill(C.muted); doc.triangle(x, fy - 5.5, x, fy + 0.5, x + 4.5, fy - 2.5, 'F'); x += 8; doc.text('chegada / partida', x, fy); x += doc.getTextWidth('chegada / partida') + 10;
+    doc.triangle(x + 4.5, fy - 5.5, x + 4.5, fy + 0.5, x, fy - 2.5, 'F'); x += 8; doc.text('continua antes / depois do mês', x, fy); x += doc.getTextWidth('continua antes / depois do mês') + 10;
+    fill(C.we); doc.rect(x, fy - 6, 9, 7.5, 'F'); x += 12; doc.text('fim-de-semana', x, fy); x += doc.getTextWidth('fim-de-semana') + 8;
+    fill(C.hol); doc.rect(x, fy - 6, 9, 7.5, 'F'); x += 12; doc.text('feriado', x, fy);
+  }
+  function kpis(y) {
+    var n = D.kpi.length, gap = 6, kw = (W - 2 * M - gap * (n - 1)) / n;
+    D.kpi.forEach(function (k, i) {
+      var x = M + i * (kw + gap);
+      fill(C.pink); draw(C.pinkB); doc.setLineWidth(0.5); doc.roundedRect(x, y, kw, 26, 4, 4, 'FD');
+      font('bold', 13); col(C.red); doc.text(String(k[0]), x + 8, y + 17.5); var sw = doc.getTextWidth(String(k[0]));
+      font('normal', 6.8); col(C.grey); var ll = doc.splitTextToSize(k[1], kw - sw - 18).slice(0, 2); doc.text(ll, x + 14 + sw, y + (ll.length > 1 ? 11 : 15.5), { lineHeightFactor: 1.15 });
+    });
+    return y + 33;
+  }
+  function dayHead(y) {
+    D.days.forEach(function (d, i) {
+      var x = GX + i * DW;
+      if (d.we || d.hol) { fill(d.hol ? C.hol : C.we); doc.rect(x, y, DW, 20, 'F'); }
+      font('bold', 8); col(d.we || d.hol ? C.muted : C.red); doc.text(String(d.n), x + DW / 2, y + 9, { align: 'center' });
+      font('normal', 5.6); col(C.muted); doc.text(d.w, x + DW / 2, y + 17, { align: 'center' });
+    });
+    draw(C.red); doc.setLineWidth(0.8); doc.line(GX, y + 21, W - M, y + 21);
+    font('bold', 7); col(C.grey); doc.text('Pessoa', M + 8, y + 17); doc.text('Área', M + LAB - 32, y + 17);
+    return y + 24;
+  }
+  var COUNT_H = 32, notesH = notes.length ? 26 + Math.ceil(notes.length / 2) * 9.5 : 0;
+  var top1 = TOPY + 33 + 24, bottom = H - FOOT - 6;
+  var avail1 = bottom - top1 - COUNT_H - (notesH ? notesH + 8 : 0);
+  var rowH = people.length ? Math.max(14, Math.min(24, avail1 / people.length)) : 20;
+  var sz = Math.min(7.2, rowH * 0.42);
+  function drawPerson(p, idx, y) {
+    var pl = PAL[p.area] || PAL.GESTAO, c0 = pl[0], c1 = pl[1];
+    if (idx % 2 === 0) { fill([250, 250, 251]); doc.rect(M, y, W - 2 * M, rowH, 'F'); }
+    D.days.forEach(function (d, i) { if (d.we || d.hol) { fill(d.hol ? C.hol : C.we); doc.rect(GX + i * DW, y, DW, rowH, 'F'); } });
+    fill(c0); doc.rect(M, y, 3, rowH, 'F');
+    var two = rowH >= 17 && p.role;
+    font('bold', sz); col(C.ink); doc.text(cut(p.n, LAB - 50), M + 8, y + rowH / 2 + (two ? 1 : 2.4));
+    if (two) { font('normal', sz - 1.4); col(C.muted); doc.text(cut(p.role, LAB - 50), M + 8, y + rowH / 2 + sz - 0.5); }
+    font('bold', sz - 0.6); col(c0); doc.text(p.area === 'GESTAO' ? 'Gestão' : p.area, M + LAB - 32, y + rowH / 2 + 2.4);
+    p.st.forEach(function (s) {
+      var x1 = GX + s.f * DW + 1.5, x2 = GX + (s.t + 1) * DW - 1.5, h = Math.max(8, rowH - 6), by = y + (rowH - h) / 2;
+      fill(s.tent ? [244, 245, 246] : c1); draw(s.tent ? [170, 175, 180] : c0); doc.setLineWidth(0.7);
+      if (s.tent) doc.setLineDashPattern([2, 1.5], 0);
+      doc.roundedRect(x1, by, x2 - x1, h, h / 2, h / 2, 'FD'); doc.setLineDashPattern([], 0);
+      var tx, ec = s.tent ? C.muted : c0, tr = Math.min(1.5, h / 5);
+      fill(ec);
+      if (s.from) { doc.triangle(x1 + 6, by + tr, x1 + 6, by + h - tr, x1 + 1.5, by + h / 2, 'F'); tx = x1 + 9; }
+      else { doc.triangle(x1 + 4, by + tr, x1 + 4, by + h - tr, x1 + 8.5, by + h / 2, 'F'); tx = x1 + 11; }
+      if (s.to) doc.triangle(x2 - 6, by + tr, x2 - 6, by + h - tr, x2 - 1.5, by + h / 2, 'F');
+      else doc.triangle(x2 - 8.5, by + tr, x2 - 8.5, by + h - tr, x2 - 4, by + h / 2, 'F');
+      font('bold', sz - 0.8); col(ec);
+      if (x2 - tx - 11 > 14) doc.text(cut(s.lab, x2 - tx - 11), tx, by + h / 2 + 2.3);
+    });
+  }
+  function counter(y) {
+    var arr = D.count || [], mx = arr.length ? Math.max.apply(null, arr) : 0, ch = 24;
+    font('bold', 7.2); col(C.red); doc.text('Em Luanda por dia', M + 8, y + 10); font('normal', 6); col(C.muted); doc.text('pessoas CCM presentes', M + 8, y + 18);
+    arr.forEach(function (v, i) {
+      var x = GX + i * DW, bh = mx ? (ch - 9) * v / mx : 0;
+      fill(v === mx ? C.red : [205, 160, 160]); doc.rect(x + DW * 0.2, y + ch - bh, DW * 0.6, bh, 'F');
+      if (v) { font('bold', 6.2); col(v === mx ? C.red : C.grey); doc.text(String(v), x + DW / 2, y + ch - bh - 1.5, { align: 'center' }); }
+    });
+    return y + ch + 8;
+  }
+  function noteBox(y) {
+    var bx = M, bw = W - 2 * M, bh = notesH;
+    fill([255, 248, 238]); draw([240, 200, 150]); doc.setLineWidth(0.6); doc.roundedRect(bx, y, bw, bh, 4, 4, 'FD');
+    font('bold', 7.6); col([170, 90, 0]); doc.text('A ter em conta', bx + 8, y + 11);
+    var cw = (bw - 16) / 2;
+    notes.forEach(function (c, i) {
+      var cx = bx + 8 + (i % 2) * cw, cy = y + 21 + Math.floor(i / 2) * 9.5;
+      fill(c.k === 'P' ? C.muted : c.k === 'H' ? [150, 155, 160] : C.orange); doc.circle(cx + 2.5, cy - 2.3, 2.2, 'F');
+      font('bold', 6.6); col(C.ink); doc.text(c.d, cx + 8, cy); var dw = doc.getTextWidth(c.d) + 4;
+      font('normal', 6.6); col(C.grey); doc.text(cut(c.t, cw - dw - 14), cx + 8 + dw, cy);
+    });
+    return y + bh;
+  }
+
+  header(); var y = kpis(TOPY); y = dayHead(y);
+  if (!people.length) { font('normal', 10); col(C.grey); doc.text(D.msOk ? 'Sem presenças CCM em Luanda neste mês.' : 'Plano de missões não disponível.', W / 2, y + 30, { align: 'center' }); y += 50; }
+  people.forEach(function (p, i) {
+    if (y + rowH > bottom) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
+    drawPerson(p, i, y); y += rowH;
+  });
+  draw(C.line); doc.setLineWidth(0.4); doc.line(M, y, W - M, y);
+  if (y + 4 + COUNT_H > bottom) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
+  y = counter(y + 4);
+  if (notesH) {
+    if (y + notesH > bottom) { footer(); doc.addPage(); header(); y = TOPY; }
+    noteBox(y);
+  }
+  footer();
+  return doc;
+}
 function prBuildPdf(jsPDF, D) {
+  if (D.kind === 'PRESENCE') return prBuildPresencePdf(jsPDF, D);
   if (D.kind === 'AREA') return prBuildAreaPdf2(jsPDF, D);
   if (D.kind === 'AGENDA') return prBuildAgendaPdf(jsPDF, D);
   var land = D.kind === 'SUMMARY';
@@ -3704,10 +3851,11 @@ function prPdf(kind, area, b) {
   if (b) { b.disabled = true; b.style.opacity = '.6'; }
   var done = function () { if (b) { b.disabled = false; b.style.opacity = ''; } };
   toast(I18N.tr('A preparar o PDF…'));
-  Promise.all([call('apiPrintData', S.token, kind, PRW, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF)]).then(function (r) {
+  Promise.all([call('apiPrintData', S.token, kind, kind === 'PRESENCE' ? prMid(PRW) : PRW, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF)]).then(function (r) {
     var D = r[0];
     var doc = prBuildPdf(window.jspdf.jsPDF, D);
-    var name = (kind === 'AREA' ? 'Plano_semana_' + D.area : kind === 'AGENDA' ? 'Agenda_semana' : 'Resumo_semana') + '_' + D.mon.replace(/-/g, '') + '.pdf';
+    var name = kind === 'PRESENCE' ? 'Presencas_CCM_' + D.mon.slice(0, 7).replace('-', '') + '.pdf' :
+      (kind === 'AREA' ? 'Plano_semana_' + D.area : kind === 'AGENDA' ? 'Agenda_semana' : 'Resumo_semana') + '_' + D.mon.replace(/-/g, '') + '.pdf';
     prSaveBlob(doc.output('blob'), name);
     done();
   }).catch(function (e) { done(); toast(isNet(e.message) ? I18N.tr('Sem ligação: tente de novo.') : e.message); });
