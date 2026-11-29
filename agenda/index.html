@@ -205,6 +205,21 @@ input{font-family:inherit;font-size:16px}
 .dhead .id{font-size:11.5px;color:var(--faint);font-weight:700;letter-spacing:.02em}
 .dhead .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .acts{display:flex;flex-direction:column;gap:9px}
+.prseg{display:grid;grid-template-columns:1fr 1fr;background:#e4e8ea;border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}.prseg button{padding:9px;border-radius:10px;font-size:14px;font-weight:700;color:var(--muted)}.prseg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px #0002}
+.prper{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}.prper .ar{width:34px;height:34px;border-radius:9px;background:var(--bg);font-weight:800;font-size:18px;color:var(--brand)}.prper .ar:disabled{opacity:.35}.prper .t{flex:1;text-align:center}.prper .t b{display:block;font-size:15px}.prper .t small{color:var(--muted);font-size:11.5px}
+.prchips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}.prchips button{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);white-space:nowrap;flex:none}.prchips button.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
+.prstate{display:flex;gap:6px;margin-bottom:6px}.prstate span{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:11px;color:var(--muted);line-height:1.25}.prstate b{display:block;color:var(--ink);font-size:14px}
+.prcard{display:flex;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--brand-line);border-radius:14px;padding:9px;margin-bottom:8px;align-items:center}.prcard svg{width:84px;height:59px;border-radius:6px;border:1px solid var(--line);flex:none}.prcard .tx b{font-size:14px;display:block}.prcard .tx small{font-size:11.5px;color:var(--muted);line-height:1.3;display:block;margin-top:2px}.prcard .go{margin-left:auto;color:var(--brand);font-size:20px;font-weight:800;padding-left:4px}
+.prrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:13.5px}.prrow .n{font-weight:800;min-width:74px}.prrow small{color:var(--muted);font-size:11.5px;flex:1}
+.prall{display:block;width:100%;background:var(--brand);color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:800;font-size:14px;margin-top:6px}
+.prsoon{border:1.5px dashed var(--line);border-radius:14px;padding:12px;color:var(--faint)}.prsoon b{display:block;font-size:13.5px}.prsoon small{font-size:11.5px}
+.prsh{position:fixed;inset:0;z-index:90}.prsh .prdim{position:absolute;inset:0;background:#0007}.prsh .prsheet{position:absolute;left:0;right:0;bottom:0;max-width:720px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));max-height:94vh;overflow-y:auto}
+.prsh .prgrab{width:42px;height:5px;border-radius:3px;background:#ccd3d7;margin:0 auto 10px}.prsh h2{font-size:16px}.prsh .prsub{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.prsh .prprev{height:min(52vh,460px);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafafa;display:flex;align-items:center;justify-content:center}.prsh .prprev iframe{width:100%;height:100%;border:0}
+.prsh .prspin{width:28px;height:28px;border:3px solid var(--brand-line);border-top-color:var(--brand);border-radius:50%;animation:prspin .8s linear infinite}@keyframes prspin{to{transform:rotate(360deg)}}
+.prnoprev{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;text-align:center}.prnoprev svg{width:170px;height:120px;border:1px solid var(--line);border-radius:8px}.prnoprev small{font-size:12px;color:var(--muted);max-width:260px}
+.prsh .propt{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}.prsh .propt input{display:none}.prsh .propt i{width:40px;height:23px;border-radius:12px;background:#cfd6da;position:relative;flex:none;transition:.15s}.prsh .propt i:after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.15s}.prsh .propt input:checked+i{background:var(--brand)}.prsh .propt input:checked+i:after{left:20px}
+.prsh .practs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.prsh .practs button{padding:13px;border-radius:12px;font-size:14px;font-weight:700}.prsh .practs .p{background:var(--brand);color:#fff}.prsh .practs .s{background:var(--bg);border:1px solid var(--line)}.prsh .practs button:disabled{opacity:.45}.prsh .prclose{display:block;margin:10px auto 0;font-size:13px}
 .abtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--brand-line);border-radius:var(--r);padding:13px 14px;min-height:60px}
 .abtn .ic{font-size:22px;width:30px;text-align:center;flex:none}
 .abtn b{display:block;font-size:15.5px;font-weight:800;color:var(--brand)}
@@ -1159,6 +1174,40 @@ I18N.add([
   ["Os seus direitos", "Your rights", "I suoi diritti"],
   ["Pode pedir para ver, corrigir ou apagar os seus dados:", "You can ask to see, correct or delete your data:", "Può chiedere di vedere, correggere o cancellare i suoi dati:"],
   ["Li e compreendi", "I have read and understood", "Ho letto e compreso"]
+]);
+I18N.add([
+  /* v0.9.43 pannello stampe */
+  ["Semana", "Week", "Settimana"],
+  ["Mês anterior", "Previous month", "Mese precedente"],
+  ["Mês seguinte", "Next month", "Mese successivo"],
+  ["semana", "week", "settimana"],
+  ["este mês", "this month", "questo mese"],
+  ["mês operacional", "operational month", "mese operativo"],
+  ["pessoas CCM", "CCM people", "persone CCM"],
+  ["por confirmar", "to confirm", "da confermare"],
+  ["Masterplan", "Masterplan", "Masterplan"],
+  ["Presenças", "Presence", "Presenze"],
+  ["Presenças CCM em Luanda", "CCM presence in Luanda", "Presenze CCM a Luanda"],
+  ["Gantt do mês · tradutores e apoio à parte · A4 horizontal", "Monthly Gantt · translators and support apart · A4 landscape", "Gantt del mese · traduttori e supporto a parte · A4 orizzontale"],
+  ["Outras impressões mensais", "Other monthly prints", "Altre stampe mensili"],
+  ["ficam aqui, com o mesmo selector de mês", "will appear here, with the same month selector", "compariranno qui, con lo stesso selettore del mese"],
+  ["planos aprovados", "plans approved", "piani approvati"],
+  ["dados de hoje", "data of today", "dati di oggi"],
+  ["Visão geral", "Overview", "Panoramica"],
+  ["activ.", "activ.", "attiv."],
+  ["Todos os planos num só PDF", "All plans in one PDF", "Tutti i piani in un solo PDF"],
+  ["Todos os planos por área", "All plans by area", "Tutti i piani per area"],
+  ["Plano da semana", "Weekly plan", "Piano della settimana"],
+  ["Mostrar missões previstas", "Show planned missions", "Mostra missioni previste"],
+  ["Tradutores e apoio à missão", "Translators and mission support", "Traduttori e supporto alla missione"],
+  ["Descarregar", "Download", "Scarica"],
+  ["Partilhar", "Share", "Condividi"],
+  ["Fechar", "Close", "Chiudi"],
+  ["página", "page", "pagina"],
+  ["páginas", "pages", "pagine"],
+  ["Pré-visualização não disponível neste navegador: descarregue ou partilhe o PDF.", "Preview not available in this browser: download or share the PDF.", "Anteprima non disponibile in questo browser: scarica o condividi il PDF."],
+  ["Partilha não disponível aqui: o PDF foi descarregado.", "Sharing not available here: the PDF was downloaded.", "Condivisione non disponibile qui: il PDF è stato scaricato."],
+  ["Plano de missões não disponível.", "Mission plan not available.", "Piano missioni non disponibile."]
 ]);
 
 /*I18N:END*/
@@ -2300,7 +2349,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.41 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.43 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -3101,62 +3150,187 @@ function screenDpvPlan(id) {
 }
 
 /* ============================================================
-   v0.9.33 · IMPRESSÕES DA SEMANA (ADMIN)
+   v0.9.33 · IMPRESSÕES (ADMIN)
+   v0.9.43 · pannello rifatto (Andrea 29/11/2026): schede «Semana» / «Mês» con un solo
+   selettore di periodo, stato dei dati, schede di stampa con miniatura; tocco → foglio
+   in basso con anteprima (dove il browser mostra i PDF), opzioni, Descarregar / Partilhar.
+   «Todos os planos num só PDF» per la settimana. Solo ADMIN, come prima.
    ============================================================ */
 var PRW = null;
+var PRT = 'W';            /* scheda: W = semana, M = mês */
 function prMon(s) { var d = ymd(s), k = (d.getDay() + 6) % 7; return addDays(s, -k); }
-/* v0.9.40: il mese di una settimana è quello del giovedì */
+/* il mese di una settimana è quello del giovedì */
 function prMid(mon) { return addDays(mon, 3); }
-/* v0.9.41: mese scelto per «Presenças do mês» (primo giorno, yyyy-mm-01) */
+function prMonthTxt(s) { var M = MS_MES, d = ymd(s); return I18N.tr(M[d.getMonth()]) + ' ' + d.getFullYear(); }
+function prMonthShort(s) { var d = ymd(s), t = I18N.tr(MS_MES[d.getMonth()]).slice(0, 3); return d.getFullYear() !== ymd(prToday()).getFullYear() ? t + ' ' + String(d.getFullYear()).slice(2) : t; }
+/* mese scelto per le stampe mensili (primo giorno, yyyy-mm-01) */
 var PRM = null;
+function prToday() { return (ALL && ALL.today) || todayYmd(); }
 function prMonthFirst(s) { return String(s).slice(0, 8) + '01'; }
 function prMonthAdd(first, n) { var d = ymd(first); d = new Date(d.getFullYear(), d.getMonth() + n, 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-01'; }
-function prMonthOptions(sel) {
-  var base = prMonthFirst((ALL && ALL.today) || todayYmd()), h = '';
-  for (var i = -6; i <= 12; i++) { var m = prMonthAdd(base, i); h += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + esc(prMonthTxt(m)) + '</option>'; }
+function prMonthDiff(a, b) { var x = ymd(a), y = ymd(b); return (y.getFullYear() - x.getFullYear()) * 12 + y.getMonth() - x.getMonth(); }
+function prIsoWeek(s) { var d = ymd(s); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); var w1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7); }
+function prDayMon(s) { var d = ymd(s); return d.getDate() + ' ' + I18N.tr(MS_MES[d.getMonth()]).slice(0, 3); }
+function prWeekTxt(mon) { var sun = addDays(mon, 6), a = ymd(mon), b = ymd(sun); return a.getMonth() === b.getMonth() ? a.getDate() + '–' + prDayMon(sun) : prDayMon(mon) + ' – ' + prDayMon(sun); }
+/* miniature disegnate (niente immagini da scaricare) */
+var PR_THUMB = {
+  AGENDA: '<svg viewBox="0 0 84 59"><rect width="84" height="59" fill="#fff"/><rect x="0" y="0" width="84" height="5" fill="#7d1d1a" opacity=".85"/><g fill="#f6eceb"><rect x="4" y="8" width="12" height="5" rx="1"/><rect x="18" y="8" width="12" height="5" rx="1"/><rect x="32" y="8" width="12" height="5" rx="1"/><rect x="46" y="8" width="12" height="5" rx="1"/><rect x="60" y="8" width="12" height="5" rx="1"/></g><g><rect x="4" y="16" width="2" height="9" fill="#2563aa"/><rect x="4" y="27" width="2" height="9" fill="#aa1e26"/><rect x="4" y="38" width="2" height="9" fill="#6c3ea0"/><rect x="4" y="49" width="2" height="7" fill="#50565c"/></g><g fill="#eef1f3"><rect x="18" y="16" width="62" height="9"/><rect x="18" y="27" width="62" height="9"/><rect x="18" y="38" width="62" height="9"/><rect x="18" y="49" width="62" height="7"/></g><g fill="#c9d8ee"><rect x="20" y="18" width="10" height="5" rx="1"/><rect x="48" y="18" width="12" height="5" rx="1"/></g><g fill="#f0c9cb"><rect x="34" y="29" width="14" height="5" rx="1"/><rect x="62" y="29" width="10" height="5" rx="1"/></g><g fill="#ddd0ee"><rect x="22" y="40" width="12" height="5" rx="1"/><rect x="52" y="40" width="16" height="5" rx="1"/></g></svg>',
+  SUMMARY: '<svg viewBox="0 0 84 59"><rect width="84" height="59" fill="#fff"/><rect x="0" y="0" width="84" height="5" fill="#7d1d1a" opacity=".85"/><g fill="#f6eceb" stroke="#e8cfcd" stroke-width=".5"><rect x="4" y="8" width="18" height="8" rx="1.5"/><rect x="24" y="8" width="18" height="8" rx="1.5"/><rect x="44" y="8" width="18" height="8" rx="1.5"/><rect x="64" y="8" width="16" height="8" rx="1.5"/></g><g fill="#e7ebee"><rect x="4" y="20" width="76" height="3"/><rect x="4" y="25" width="70" height="2"/><rect x="4" y="29" width="74" height="2"/><rect x="4" y="33" width="62" height="2"/><rect x="4" y="39" width="76" height="3"/><rect x="4" y="44" width="68" height="2"/><rect x="4" y="48" width="72" height="2"/><rect x="4" y="52" width="58" height="2"/></g></svg>',
+  PRESENCE: '<svg viewBox="0 0 84 59"><rect width="84" height="59" fill="#fff"/><rect x="0" y="0" width="84" height="5" fill="#7d1d1a" opacity=".85"/><g fill="#eef0f2"><rect x="30" y="8" width="5" height="49"/><rect x="51" y="8" width="5" height="49"/><rect x="72" y="8" width="5" height="49"/></g><rect x="4" y="11" width="2" height="5" fill="#2563aa"/><rect x="40" y="11" width="30" height="5" rx="2.5" fill="#2563aa"/><rect x="4" y="18" width="2" height="5" fill="#aa1e26"/><rect x="58" y="18" width="24" height="5" rx="2.5" fill="#aa1e26"/><rect x="4" y="25" width="2" height="5" fill="#1c7646"/><rect x="22" y="25" width="36" height="5" rx="2.5" fill="#fff" stroke="#1c7646" stroke-dasharray="1.5 1"/><rect x="4" y="32" width="2" height="5" fill="#6c3ea0"/><rect x="16" y="32" width="28" height="5" rx="2.5" fill="#6c3ea0"/><rect x="4" y="39" width="2" height="5" fill="#50565c"/><rect x="46" y="39" width="30" height="5" rx="2.5" fill="#50565c"/><rect x="2" y="46.5" width="80" height="1" fill="#1b2124"/><rect x="4" y="50" width="2" height="5" fill="#795548"/><rect x="12" y="50" width="66" height="5" rx="2.5" fill="#795548"/></svg>'
+};
+function prCard(id, thumb, title, sub) {
+  return '<button class="prcard" id="' + id + '">' + PR_THUMB[thumb] + '<span class="tx"><b>' + esc(I18N.tr(title)) + '</b><small>' + esc(I18N.tr(sub)) + '</small></span><span class="go">›</span></button>';
+}
+function prState(list) { return '<div class="prstate">' + list.map(function (x) { return '<span><b>' + esc(String(x[0])) + '</b>' + esc(I18N.tr(x[1])) + '</span>'; }).join('') + '</div>'; }
+function prHeadHtml() {
+  var h = '<div class="prseg"><button data-t="W" class="' + (PRT === 'W' ? 'on' : '') + '">' + esc(I18N.tr('Semana')) + '</button><button data-t="M" class="' + (PRT === 'M' ? 'on' : '') + '">' + esc(I18N.tr('Mês')) + '</button></div>';
+  var chips = [];
+  if (PRT === 'W') {
+    var now = prMon(prToday());
+    h += '<div class="prper"><button class="ar" id="prPrev" aria-label="' + esc(I18N.tr('Semana anterior')) + '">‹</button><span class="t"><b>' + esc(prWeekTxt(PRW)) + '</b><small>' + esc(I18N.tr('semana')) + ' ' + prIsoWeek(PRW) + ' · ' + ymd(prMid(PRW)).getFullYear() + '</small></span><button class="ar" id="prNext" aria-label="' + esc(I18N.tr('Semana seguinte')) + '">›</button></div>';
+    [-1, 0, 1, 2].forEach(function (k) { var m = addDays(now, 7 * k); chips.push([m, k === 0 ? I18N.tr('Esta semana') : prWeekTxt(m), m === PRW]); });
+  } else {
+    var base = prMonthFirst(prToday()), sel = prMonthDiff(base, PRM);
+    var from = Math.max(-6, Math.min(sel - 2, 12 - 5));
+    h += '<div class="prper"><button class="ar" id="prPrev"' + (sel <= -6 ? ' disabled' : '') + ' aria-label="' + esc(I18N.tr('Mês anterior')) + '">‹</button><span class="t"><b>' + esc(prMonthTxt(PRM)) + '</b><small>' + esc(sel === 0 ? I18N.tr('este mês') : I18N.tr('mês operacional')) + '</small></span><button class="ar" id="prNext"' + (sel >= 12 ? ' disabled' : '') + ' aria-label="' + esc(I18N.tr('Mês seguinte')) + '">›</button></div>';
+    for (var i = from; i < from + 6; i++) { var mm = prMonthAdd(base, i); chips.push([mm, prMonthShort(mm), mm === PRM]); }
+  }
+  h += '<div class="prchips">' + chips.map(function (c) { return '<button data-p="' + c[0] + '" class="' + (c[2] ? 'on' : '') + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>';
   return h;
 }
-function prMonthTxt(s) { var M = MS_MES, d = ymd(s); return I18N.tr(M[d.getMonth()]) + ' ' + d.getFullYear(); }
+function prBindHead() {
+  Array.prototype.forEach.call(document.querySelectorAll('.prseg button'), function (b) { b.onclick = function () { if (PRT === b.dataset.t) return; PRT = b.dataset.t; if (PRT === 'M' && !PRM) PRM = prMonthFirst(prMid(PRW)); swapTop(function () { screenPrint(); }); }; });
+  var nav = function (d) {
+    if (PRT === 'W') PRW = addDays(PRW, 7 * d);
+    else { var base = prMonthFirst(prToday()), n = prMonthDiff(base, PRM) + d; if (n < -6 || n > 12) return; PRM = prMonthAdd(PRM, d); }
+    swapTop(function () { screenPrint(); });
+  };
+  $('prPrev').onclick = function () { nav(-1); }; $('prNext').onclick = function () { nav(1); };
+  Array.prototype.forEach.call(document.querySelectorAll('.prchips button'), function (b) { b.onclick = function () { if (PRT === 'W') PRW = b.dataset.p; else PRM = b.dataset.p; swapTop(function () { screenPrint(); }); }; });
+}
 function screenPrint(mon) {
-  PRW = mon || PRW || prMon((ALL && ALL.today) || todayYmd());
-  PRM = prMonthFirst(prMid(PRW));
-  loadingPage('Impressões', 'Semana de ' + dmy(PRW));
+  PRW = mon || PRW || prMon(prToday());
+  if (!PRM) PRM = prMonthFirst(prMid(PRW));
+  var title = 'Impressões';
+  loadingPage(title, PRT === 'W' ? prWeekTxt(PRW) : prMonthTxt(PRM));
+  if (PRT === 'M') {
+    call('apiPrintMonth', S.token, PRM).then(function (r) {
+      var h = bhead(title, prMonthTxt(PRM)) + '<div class="body">' + prHeadHtml();
+      h += prState([[r.people, 'pessoas CCM'], [r.tent, 'por confirmar'], [r.at ? hm(r.at) : '—', 'Masterplan']]);
+      if (!r.msOk) h += '<div class="empty">' + esc(I18N.tr('Plano de missões não disponível.')) + '</div>';
+      h += '<div class="sec">' + esc(I18N.tr('Presenças')) + '</div>' + prCard('prPres', 'PRESENCE', 'Presenças CCM em Luanda', 'Gantt do mês · tradutores e apoio à parte · A4 horizontal');
+      h += '<div class="prsoon"><b>' + esc(I18N.tr('Outras impressões mensais')) + '</b><small>' + esc(I18N.tr('ficam aqui, com o mesmo selector de mês')) + '</small></div>';
+      page(h + '</div>', true);
+      prBindHead();
+      $('prPres').onclick = function () { prSheet('PRESENCE', ''); };
+    }).catch(function (e) { errorPage(title, '', e.message, function () { screenPrint(); }); });
+    return;
+  }
   call('apiPrintWeek', S.token, PRW).then(function (r) {
-    var h = bhead('Impressões', dmy(r.mon) + ' – ' + dmy(r.sun)) + '<div class="body">' +
-      '<div class="weekswitch"><button class="minor" id="prPrev">‹ ' + esc(I18N.tr('Semana anterior')) + '</button><button class="minor" id="prNow">' + esc(I18N.tr('Esta semana')) + '</button><button class="minor" id="prNext">' + esc(I18N.tr('Semana seguinte')) + ' ›</button></div>' +
-      '<button class="abtn" id="prSum"><span class="ic">📊</span><span><b>' + esc(I18N.tr('Resumo da semana')) + '</b><br><small class="muted">' + esc(I18N.tr('Síntese e detalhe · A4 horizontal')) + ' · ' + r.n + ' ' + esc(I18N.tr('actividades')) + '</small></span></button>' +
-      /* v0.9.39: agenda da semana (griglia aree × giorni + presenze dei formatori CCM) */
-      '<button class="abtn" id="prAg" style="margin-top:8px"><span class="ic">🗓️</span><span><b>' + esc(I18N.tr('Agenda da semana')) + '</b><br><small class="muted">' + esc(I18N.tr('Grelha por área e dia, formadores em Luanda · A4 horizontal, uma página')) + '</small></span></button>' +
-      /* v0.9.40: presenze CCM del mese (Gantt), mese della settimana scelta */
-      '<button class="abtn" id="prPres" style="margin-top:8px"><span class="ic">👥</span><span><b>' + esc(I18N.tr('Presenças do mês')) + '</b><br><small class="muted">' + esc(I18N.tr('Gantt das pessoas CCM em Luanda · A4 horizontal')) + '</small></span></button>' +
-      /* v0.9.41: mese da stampare (da 6 mesi prima a 12 dopo; di partenza quello della settimana scelta) */
-      '<div class="selectrow" style="margin-top:6px"><select class="sel" id="prMes" aria-label="' + esc(I18N.tr('Mês a imprimir')) + '">' + prMonthOptions(PRM) + '</select></div>' +
-      '<div class="sec" style="margin-top:14px">' + esc(I18N.tr('Plano da semana por área (português)')) + '</div>';
+    var ok = r.areas.filter(function (a) { return a.plan === 'APROVADO'; }).length;
+    var h = bhead(title, prWeekTxt(PRW)) + '<div class="body">' + prHeadHtml();
+    h += prState([[r.n, 'actividades'], [ok + ' / ' + r.areas.length, 'planos aprovados'], [r.at || '—', 'dados de hoje']]);
+    h += '<div class="sec">' + esc(I18N.tr('Visão geral')) + '</div>' +
+      prCard('prAg', 'AGENDA', 'Agenda da semana', 'Grelha por área e dia, formadores em Luanda · A4 horizontal, uma página') +
+      prCard('prSum', 'SUMMARY', 'Resumo da semana', 'Síntese e detalhe · A4 horizontal');
+    h += '<div class="sec">' + esc(I18N.tr('Plano da semana por área (português)')) + '</div>';
     if (!r.areas.length) h += '<div class="empty">' + esc(I18N.tr('Sem actividades nesta semana.')) + '</div>';
     r.areas.forEach(function (a) {
       var st = a.plan === 'APROVADO' ? '<span class="tag dpv-ok">' + esc(I18N.tr('Aprovado')) + '</span>' : a.plan === 'EM VALIDAÇÃO' ? '<span class="tag dpv-todo">' + esc(I18N.tr('Em validação')) + '</span>' : '<span class="tag">' + esc(I18N.tr('Sem plano')) + '</span>';
-      h += '<button class="hrow prarea" data-a="' + esc(a.area) + '"><div class="t">📄 ' + esc(a.area) + ' ' + st + '</div><div class="m">' + a.acts + ' ' + esc(I18N.tr('actividades')) + ' · ' + a.lessons + ' ' + esc(I18N.tr('aulas')) + ' · ' + a.toj + ' TOJ' +
-        (a.trainers.length ? ' · ' + esc(a.trainers.join(', ')) : '') + '</div></button>';
+      h += '<button class="prrow prarea" data-a="' + esc(a.area) + '"><span class="n">' + esc(a.area) + '</span><small>' + a.acts + ' ' + esc(I18N.tr('activ.')) + ' · ' + a.toj + ' TOJ</small>' + st + '</button>';
     });
-    h += '<p class="muted small" style="margin-top:12px">' + esc(I18N.tr('O PDF é criado no telefone e descarregado logo (A4, com a grafia do projecto).')) + '</p>';
-    page(h + '</div>');
-    var nav = function (d) { swapTop(function () { screenPrint(addDays(PRW, d)); }); };
-    $('prPrev').onclick = function () { nav(-7); }; $('prNext').onclick = function () { nav(7); };
-    $('prNow').onclick = function () { swapTop(function () { screenPrint(prMon((ALL && ALL.today) || todayYmd())); }); };
-    /* v0.9.34: PDF generato nel telefono e scaricato subito */
-    var open = function (kind, area, b) { prPdf(kind, area || '', b); };
-    $('prSum').onclick = function () { open('SUMMARY', '', this); };
-    $('prAg').onclick = function () { open('AGENDA', '', this); };
-    $('prPres').onclick = function () { open('PRESENCE', '', this); };
-    $('prMes').onchange = function () { PRM = this.value; };
-    Array.prototype.forEach.call(document.querySelectorAll('.prarea'), function (b) { b.onclick = function () { open('AREA', b.dataset.a, b); }; });
-  }).catch(function (e) { errorPage('Impressões', '', e.message, function () { screenPrint(PRW); }); });
+    if (r.areas.length > 1) h += '<button class="prall" id="prAll">📄 ' + esc(I18N.tr('Todos os planos num só PDF')) + '</button>';
+    page(h + '</div>', true);
+    prBindHead();
+    $('prAg').onclick = function () { prSheet('AGENDA', ''); };
+    $('prSum').onclick = function () { prSheet('SUMMARY', ''); };
+    if ($('prAll')) $('prAll').onclick = function () { prSheet('ALLAREAS', ''); };
+    Array.prototype.forEach.call(document.querySelectorAll('.prarea'), function (b) { b.onclick = function () { prSheet('AREA', b.dataset.a); }; });
+  }).catch(function (e) { errorPage(title, '', e.message, function () { screenPrint(); }); });
+}
+
+/* ---------- foglio in basso: anteprima, opzioni, azioni ---------- */
+var PR_OPT = { tent: true, sup: true };   /* opzioni di «Presenças» (restano per la sessione) */
+function prTitle(kind, area) {
+  return kind === 'AGENDA' ? 'Agenda da semana' : kind === 'SUMMARY' ? 'Resumo da semana' : kind === 'PRESENCE' ? 'Presenças CCM em Luanda' :
+    kind === 'ALLAREAS' ? 'Todos os planos por área' : I18N.tr('Plano da semana') + ' · ' + area;
+}
+function prFileName(kind, D) {
+  if (kind === 'PRESENCE') return 'Presencas_CCM_' + D.mon.slice(0, 7).replace('-', '') + '.pdf';
+  return (kind === 'AREA' ? 'Plano_semana_' + D.area : kind === 'AGENDA' ? 'Agenda_semana' : kind === 'ALLAREAS' ? 'Planos_semana_todas_areas' : 'Resumo_semana') + '_' + D.mon.replace(/-/g, '') + '.pdf';
+}
+/* filtri di «Presenças» applicati sul telefono (nessuna nuova chiamata) */
+function prApplyOpt(D) {
+  if (D.kind !== 'PRESENCE') return D;
+  var E = Object.assign({}, D);
+  E.people = (D.people || []).filter(function (p) { return PR_OPT.sup || p.sec !== 'LSS'; }).map(function (p) {
+    return PR_OPT.tent ? p : Object.assign({}, p, { st: p.st.filter(function (s) { return !s.tent; }) });
+  }).filter(function (p) { return p.st.length; });
+  return E;
+}
+function prBuildAny(jsPDF, D) {
+  if (D.kind !== 'ALLAREAS') return prBuildPdf(jsPDF, prApplyOpt(D));
+  var doc = null;
+  D.list.forEach(function (x) { doc = prBuildAreaPdf2(jsPDF, Object.assign({}, D, x, { kind: 'AREA' }), doc); });
+  return doc || new jsPDF();
+}
+/* anteprima solo dove il browser apre i PDF da sé (computer, app installata); altrimenti scheda riassuntiva */
+function prCanPreview() { var top = true; try { top = window.top === window; } catch (e) { top = false; } return !!navigator.pdfViewerEnabled && (top || IS_PWA); }
+function prSheet(kind, area) {
+  var old = $('prSh'); if (old) old.remove();
+  var sh = document.createElement('div'); sh.id = 'prSh'; sh.className = 'prsh';
+  var sub = kind === 'PRESENCE' ? prMonthTxt(PRM) : prWeekTxt(PRW);
+  sh.innerHTML = '<div class="prdim" id="prShX"></div><div class="prsheet" role="dialog" aria-label="' + esc(I18N.tr(prTitle(kind, area))) + '"><div class="prgrab"></div>' +
+    '<h2>' + esc(I18N.tr(prTitle(kind, area))) + '</h2><div class="prsub" id="prShSub">' + esc(sub) + ' · ' + esc(I18N.tr('A preparar o PDF…')) + '</div>' +
+    '<div class="prprev" id="prShPrev"><div class="prspin"></div></div>' +
+    (kind === 'PRESENCE' ? '<label class="propt"><span>' + esc(I18N.tr('Mostrar missões previstas')) + '</span><input type="checkbox" id="prOptT"' + (PR_OPT.tent ? ' checked' : '') + '><i></i></label>' +
+      '<label class="propt"><span>' + esc(I18N.tr('Tradutores e apoio à missão')) + '</span><input type="checkbox" id="prOptS"' + (PR_OPT.sup ? ' checked' : '') + '><i></i></label>' : '') +
+    '<div class="practs"><button class="s" id="prDl" disabled>⬇️ ' + esc(I18N.tr('Descarregar')) + '</button><button class="p" id="prSh2" disabled>↗️ ' + esc(I18N.tr('Partilhar')) + '</button></div>' +
+    '<button class="link prclose" id="prShC">' + esc(I18N.tr('Fechar')) + '</button></div>';
+  document.body.appendChild(sh);
+  var close = function () { var u = sh.dataset.url; if (u) URL.revokeObjectURL(u); sh.remove(); };
+  $('prShX').onclick = close; $('prShC').onclick = close;
+  var D = null, blob = null, name = '';
+  var render = function () {
+    var doc = prBuildAny(window.jspdf.jsPDF, D);
+    blob = doc.output('blob'); name = prFileName(kind, D);
+    var n = doc.internal.getNumberOfPages();
+    if (sh.dataset.url) URL.revokeObjectURL(sh.dataset.url);
+    var url = URL.createObjectURL(blob); sh.dataset.url = url;
+    $('prShSub').textContent = sub + ' · ' + n + ' ' + I18N.tr(n > 1 ? 'páginas' : 'página') + ' · ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB';
+    var pv = $('prShPrev');
+    if (prCanPreview()) pv.innerHTML = '<iframe title="PDF" src="' + url + '#view=FitH&toolbar=0"></iframe>';
+    else (pv.style.height = 'auto'), pv.innerHTML = '<div class="prnoprev">' + PR_THUMB[kind === 'PRESENCE' ? 'PRESENCE' : kind === 'AGENDA' ? 'AGENDA' : 'SUMMARY'] + '<small>' + esc(I18N.tr('Pré-visualização não disponível neste navegador: descarregue ou partilhe o PDF.')) + '</small></div>';
+    $('prDl').disabled = false; $('prSh2').disabled = false;
+  };
+  var period = kind === 'PRESENCE' ? PRM : PRW;
+  Promise.all([call('apiPrintData', S.token, kind, period, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF)]).then(function (r) {
+    if (!document.body.contains(sh)) return;
+    D = r[0]; render();
+  }).catch(function (e) {
+    if (!document.body.contains(sh)) return;
+    $('prShPrev').innerHTML = '<div class="prnoprev"><small>' + esc(isNet(e.message) ? I18N.tr('Sem ligação: tente de novo.') : e.message) + '</small></div>';
+    $('prShSub').textContent = sub;
+  });
+  if ($('prOptT')) $('prOptT').onchange = function () { PR_OPT.tent = this.checked; if (D) render(); };
+  if ($('prOptS')) $('prOptS').onchange = function () { PR_OPT.sup = this.checked; if (D) render(); };
+  $('prDl').onclick = function () { if (blob) prSaveBlob(blob, name); };
+  $('prSh2').onclick = function () {
+    if (!blob) return;
+    var f = null; try { f = new File([blob], name, { type: 'application/pdf' }); } catch (e) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: name }).catch(function (e) { if (e && e.name !== 'AbortError') prSaveBlob(blob, name); });
+    } else { toast(I18N.tr('Partilha não disponível aqui: o PDF foi descarregado.')); prSaveBlob(blob, name); }
+  };
 }
 
 /* v0.9.34 · stampe PDF disegnate nel telefono (jsPDF): grafica del modello di progetto */
 /* v0.9.35 · «Plano da semana · área»: blocchi grafici (cartiglio, numeri, programma per giorno, schede delle aule, test, TOJ) */
-function prBuildAreaPdf2(jsPDF, D) {
-  var doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
+/* v0.9.43: doc0 = documento già aperto («Todos os planos num só PDF»): si aggiunge in coda */
+function prBuildAreaPdf2(jsPDF, D, doc0) {
+  var doc = doc0 || new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
+  if (doc0) doc.addPage('a4', 'portrait');
+  var P0 = doc.internal.getNumberOfPages();
   var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
   var M = 34, CW = W - 2 * M, A = D.assets || {};
   var C = {
@@ -3392,7 +3566,7 @@ function prBuildAreaPdf2(jsPDF, D) {
   footer();
   /* numeri di pagina «1 / N» */
   var tot = doc.internal.getNumberOfPages();
-  for (var p = 1; p <= tot; p++) { doc.setPage(p); font('bold', 7.5); col(C.grey); doc.text(p + ' / ' + tot, W / 2, H - FOOT + 14, { align: 'center' }); }
+  for (var p = P0; p <= tot; p++) { doc.setPage(p); font('bold', 7.5); col(C.grey); doc.text((p - P0 + 1) + ' / ' + (tot - P0 + 1), W / 2, H - FOOT + 14, { align: 'center' }); }
   return doc;
 }
 /* v0.9.39 · «Agenda da semana»: griglia aree × giorni (manhã / tarde) + linee di presenza dei formatori CCM.
@@ -3562,7 +3736,9 @@ function prBuildAgendaPdf(jsPDF, D) {
   footer();
   return doc;
 }
-/* v0.9.40 · Presenças do mês: Gantt delle presenze CCM a Luanda (A4 orizzontale; più pagine se le persone non entrano) */
+/* v0.9.40 · Presenças do mês: Gantt delle presenze CCM a Luanda (A4 orizzontale; più pagine se le persone non entrano)
+   v0.9.42: niente blocco in fondo, Gantt a tutta pagina, barre piene nel colore dell'area, «A definir» per i TBD,
+   sezione separata «Tradutores e apoio à missão» (LSS) sotto una linea netta */
 function prBuildPresencePdf(jsPDF, D) {
   var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true });
   var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 18, A = D.assets || {};
@@ -3571,7 +3747,7 @@ function prBuildPresencePdf(jsPDF, D) {
   var PAL = {
     CARD: [[37, 99, 170], [229, 238, 250]], CS: [[170, 30, 38], [251, 233, 233]], 'ICU-AN': [[28, 118, 70], [228, 243, 234]],
     'NUR-CL': [[108, 62, 160], [240, 232, 248]], 'NUR-COORD': [[0, 122, 134], [224, 243, 245]], PERF: [[190, 116, 0], [253, 242, 220]],
-    IMG: [[88, 64, 168], [236, 232, 249]], ACLS: [[200, 60, 20], [252, 236, 228]], BLS: [[200, 60, 20], [252, 236, 228]], GESTAO: [[80, 86, 92], [239, 241, 242]]
+    IMG: [[88, 64, 168], [236, 232, 249]], ACLS: [[200, 60, 20], [252, 236, 228]], BLS: [[200, 60, 20], [252, 236, 228]], GESTAO: [[80, 86, 92], [239, 241, 242]], LSS: [[121, 85, 72], [241, 235, 232]]
   };
   var col = function (c) { doc.setTextColor(c[0], c[1], c[2]); }, fill = function (c) { doc.setFillColor(c[0], c[1], c[2]); },
     draw = function (c) { doc.setDrawColor(c[0], c[1], c[2]); }, font = function (st, sz) { doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); };
@@ -3579,7 +3755,7 @@ function prBuildPresencePdf(jsPDF, D) {
   var fit = function (k, h, maxW) { var a = A[k]; if (!a) return { h: 0, w: 0 }; var w = Math.min(h * a.r, maxW); return { h: w / a.r, w: w }; };
   function cut(s, w) { s = String(s || ''); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); return s.replace(/[\s,;·–-]+$/, '') + '…'; }
   var nd = D.days.length, LAB = 150, GX = M + LAB, GW = W - M - GX, DW = GW / nd, FOOT = 30, TOPY = 42, page = 0;
-  var people = D.people || [], notes = D.notes || [];
+  var people = D.people || [];
 
   function header() {
     page++;
@@ -3595,10 +3771,10 @@ function prBuildPresencePdf(jsPDF, D) {
     font('normal', 6.5); col(C.muted);
     var fy = H - FOOT + 10, s0 = 'CHDCP Conecta · Masterplan Missioni · ' + D.stamp + ' · pág. ' + page, x = M;
     doc.text(s0, x, fy); x += doc.getTextWidth(s0) + 14;
-    fill([229, 238, 250]); draw([37, 99, 170]); doc.setLineWidth(0.5); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); x += 22;
+    fill([37, 99, 170]); draw([37, 99, 170]); doc.setLineWidth(0.5); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); x += 22;
     doc.text('missão confirmada', x, fy); x += doc.getTextWidth('missão confirmada') + 10;
-    fill([244, 245, 246]); draw([170, 175, 180]); doc.setLineDashPattern([2, 1.5], 0); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); doc.setLineDashPattern([], 0); x += 22;
-    doc.text('missão prevista', x, fy); x += doc.getTextWidth('missão prevista') + 10;
+    fill([229, 238, 250]); draw([37, 99, 170]); doc.setLineDashPattern([2, 1.5], 0); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); doc.setLineDashPattern([], 0); x += 22;
+    doc.text('missão prevista (A definir = sem nome)', x, fy); x += doc.getTextWidth('missão prevista (A definir = sem nome)') + 10;
     fill(C.muted); doc.triangle(x, fy - 5.5, x, fy + 0.5, x + 4.5, fy - 2.5, 'F'); x += 8; doc.text('chegada / partida', x, fy); x += doc.getTextWidth('chegada / partida') + 10;
     doc.triangle(x + 4.5, fy - 5.5, x + 4.5, fy + 0.5, x, fy - 2.5, 'F'); x += 8; doc.text('continua antes / depois do mês', x, fy); x += doc.getTextWidth('continua antes / depois do mês') + 10;
     fill(C.we); doc.rect(x, fy - 6, 9, 7.5, 'F'); x += 12; doc.text('fim-de-semana', x, fy); x += doc.getTextWidth('fim-de-semana') + 8;
@@ -3625,10 +3801,10 @@ function prBuildPresencePdf(jsPDF, D) {
     font('bold', 7); col(C.grey); doc.text('Pessoa', M + 8, y + 17); doc.text('Área', M + LAB - 32, y + 17);
     return y + 24;
   }
-  var COUNT_H = 32, notesH = notes.length ? 26 + Math.ceil(notes.length / 2) * 9.5 : 0;
-  var top1 = TOPY + 33 + 24, bottom = H - FOOT - 6;
-  var avail1 = bottom - top1 - COUNT_H - (notesH ? notesH + 8 : 0);
-  var rowH = people.length ? Math.max(14, Math.min(24, avail1 / people.length)) : 20;
+  var top1 = TOPY + 33 + 24, bottom = H - FOOT - 6, SEC_H = 20;
+  var hasLss = people.some(function (p) { return p.sec === 'LSS'; });
+  var avail1 = bottom - top1 - (hasLss ? SEC_H : 0);
+  var rowH = people.length ? Math.max(14, Math.min(26, avail1 / people.length)) : 20;
   var sz = Math.min(7.2, rowH * 0.42);
   function drawPerson(p, idx, y) {
     var pl = PAL[p.area] || PAL.GESTAO, c0 = pl[0], c1 = pl[1];
@@ -3636,61 +3812,55 @@ function prBuildPresencePdf(jsPDF, D) {
     D.days.forEach(function (d, i) { if (d.we || d.hol) { fill(d.hol ? C.hol : C.we); doc.rect(GX + i * DW, y, DW, rowH, 'F'); } });
     fill(c0); doc.rect(M, y, 3, rowH, 'F');
     var two = rowH >= 17 && p.role;
-    font('bold', sz); col(C.ink); doc.text(cut(p.n, LAB - 50), M + 8, y + rowH / 2 + (two ? 1 : 2.4));
+    font(p.tbd ? 'bolditalic' : 'bold', sz); col(p.tbd ? C.muted : C.ink); doc.text(cut(p.n, LAB - 50), M + 8, y + rowH / 2 + (two ? 1 : 2.4));
     if (two) { font('normal', sz - 1.4); col(C.muted); doc.text(cut(p.role, LAB - 50), M + 8, y + rowH / 2 + sz - 0.5); }
-    font('bold', sz - 0.6); col(c0); doc.text(p.area === 'GESTAO' ? 'Gestão' : p.area, M + LAB - 32, y + rowH / 2 + 2.4);
+    font('bold', sz - 0.6); col(c0); doc.text(p.area === 'GESTAO' ? 'Gestão' : p.area === 'LSS' ? 'Apoio' : p.area, M + LAB - 32, y + rowH / 2 + 2.4);
     p.st.forEach(function (s) {
-      var x1 = GX + s.f * DW + 1.5, x2 = GX + (s.t + 1) * DW - 1.5, h = Math.max(8, rowH - 6), by = y + (rowH - h) / 2;
-      fill(s.tent ? [244, 245, 246] : c1); draw(s.tent ? [170, 175, 180] : c0); doc.setLineWidth(0.7);
-      if (s.tent) doc.setLineDashPattern([2, 1.5], 0);
+      var x1 = GX + s.f * DW + 1.5, x2 = GX + (s.t + 1) * DW - 1.5, h = Math.max(8, Math.min(rowH - 6, 16)), by = y + (rowH - h) / 2;
+      /* confermata: barra piena nel colore dell'area; prevista: tratteggiata, chiara */
+      fill(s.tent ? [255, 255, 255] : c0); draw(c0); doc.setLineWidth(0.8);
+      if (s.tent) { fill(c1); doc.setLineDashPattern([2.2, 1.6], 0); }
       doc.roundedRect(x1, by, x2 - x1, h, h / 2, h / 2, 'FD'); doc.setLineDashPattern([], 0);
-      var tx, ec = s.tent ? C.muted : c0, tr = Math.min(1.5, h / 5);
+      var tx, ec = s.tent ? c0 : [255, 255, 255], tr = Math.min(1.5, h / 5);
       fill(ec);
-      if (s.from) { doc.triangle(x1 + 6, by + tr, x1 + 6, by + h - tr, x1 + 1.5, by + h / 2, 'F'); tx = x1 + 9; }
+      if (x2 - x1 < 22) { tx = x2; } /* barra corta (1–2 giorni): niente frecce */
+      else if (s.from) { doc.triangle(x1 + 6, by + tr, x1 + 6, by + h - tr, x1 + 1.5, by + h / 2, 'F'); tx = x1 + 9; }
       else { doc.triangle(x1 + 4, by + tr, x1 + 4, by + h - tr, x1 + 8.5, by + h / 2, 'F'); tx = x1 + 11; }
-      if (s.to) doc.triangle(x2 - 6, by + tr, x2 - 6, by + h - tr, x2 - 1.5, by + h / 2, 'F');
+      if (x2 - x1 < 22) {}
+      else if (s.to) doc.triangle(x2 - 6, by + tr, x2 - 6, by + h - tr, x2 - 1.5, by + h / 2, 'F');
       else doc.triangle(x2 - 8.5, by + tr, x2 - 8.5, by + h - tr, x2 - 4, by + h / 2, 'F');
       font('bold', sz - 0.8); col(ec);
-      if (x2 - tx - 11 > 14) doc.text(cut(s.lab, x2 - tx - 11), tx, by + h / 2 + 2.3);
+      /* etichetta dentro la barra; se non entra, fuori (a destra, o a sinistra a fine mese) nel colore dell'area */
+      var lw = doc.getTextWidth(s.lab);
+      if (lw <= x2 - tx - 11) doc.text(s.lab, tx, by + h / 2 + 2.3);
+      else {
+        col(c0);
+        if (x2 + 4 + lw <= W - M) doc.text(s.lab, x2 + 4, by + h / 2 + 2.3);
+        else if (x1 - 4 - lw >= GX) doc.text(s.lab, x1 - 4, by + h / 2 + 2.3, { align: 'right' });
+        else if (x2 - tx - 11 > 14) { col(ec); doc.text(cut(s.lab, x2 - tx - 11), tx, by + h / 2 + 2.3); }
+      }
     });
   }
-  function counter(y) {
-    var arr = D.count || [], mx = arr.length ? Math.max.apply(null, arr) : 0, ch = 24;
-    font('bold', 7.2); col(C.red); doc.text('Em Luanda por dia', M + 8, y + 10); font('normal', 6); col(C.muted); doc.text('pessoas CCM presentes', M + 8, y + 18);
-    arr.forEach(function (v, i) {
-      var x = GX + i * DW, bh = mx ? (ch - 9) * v / mx : 0;
-      fill(v === mx ? C.red : [205, 160, 160]); doc.rect(x + DW * 0.2, y + ch - bh, DW * 0.6, bh, 'F');
-      if (v) { font('bold', 6.2); col(v === mx ? C.red : C.grey); doc.text(String(v), x + DW / 2, y + ch - bh - 1.5, { align: 'center' }); }
-    });
-    return y + ch + 8;
+  /* linea netta + titolo della sezione LSS */
+  function section(y) {
+    draw(C.ink); doc.setLineWidth(1.6); doc.line(M, y + 4, W - M, y + 4);
+    font('bold', 8); col(C.ink); doc.text('Tradutores e apoio à missão', M + 8, y + 15);
+    font('normal', 6.4); col(C.muted); doc.text('pessoal local de apoio (Masterplan · LSS)', M + 8 + doc.getTextWidth('Tradutores e apoio à missão  ') + 30, y + 15);
+    return y + SEC_H;
   }
-  function noteBox(y) {
-    var bx = M, bw = W - 2 * M, bh = notesH;
-    fill([255, 248, 238]); draw([240, 200, 150]); doc.setLineWidth(0.6); doc.roundedRect(bx, y, bw, bh, 4, 4, 'FD');
-    font('bold', 7.6); col([170, 90, 0]); doc.text('A ter em conta', bx + 8, y + 11);
-    var cw = (bw - 16) / 2;
-    notes.forEach(function (c, i) {
-      var cx = bx + 8 + (i % 2) * cw, cy = y + 21 + Math.floor(i / 2) * 9.5;
-      fill(c.k === 'P' ? C.muted : c.k === 'H' ? [150, 155, 160] : C.orange); doc.circle(cx + 2.5, cy - 2.3, 2.2, 'F');
-      font('bold', 6.6); col(C.ink); doc.text(c.d, cx + 8, cy); var dw = doc.getTextWidth(c.d) + 4;
-      font('normal', 6.6); col(C.grey); doc.text(cut(c.t, cw - dw - 14), cx + 8 + dw, cy);
-    });
-    return y + bh;
-  }
-
   header(); var y = kpis(TOPY); y = dayHead(y);
   if (!people.length) { font('normal', 10); col(C.grey); doc.text(D.msOk ? 'Sem presenças CCM em Luanda neste mês.' : 'Plano de missões não disponível.', W / 2, y + 30, { align: 'center' }); y += 50; }
-  people.forEach(function (p, i) {
+  var inLss = false, zebra = 0;
+  people.forEach(function (p) {
+    if (p.sec === 'LSS' && !inLss) {
+      inLss = true; zebra = 0;
+      if (y + SEC_H + rowH > bottom) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
+      y = section(y);
+    }
     if (y + rowH > bottom) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
-    drawPerson(p, i, y); y += rowH;
+    drawPerson(p, zebra++, y); y += rowH;
   });
   draw(C.line); doc.setLineWidth(0.4); doc.line(M, y, W - M, y);
-  if (y + 4 + COUNT_H > bottom) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
-  y = counter(y + 4);
-  if (notesH) {
-    if (y + notesH > bottom) { footer(); doc.addPage(); header(); y = TOPY; }
-    noteBox(y);
-  }
   footer();
   return doc;
 }
@@ -3859,20 +4029,6 @@ function prSaveBlob(blob, name) {
   if (inFrame && !IS_PWA) { window.open(url, '_blank'); return; }
   var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 4000);
-}
-function prPdf(kind, area, b) {
-  var label = b ? b.innerHTML : '';
-  if (b) { b.disabled = true; b.style.opacity = '.6'; }
-  var done = function () { if (b) { b.disabled = false; b.style.opacity = ''; } };
-  toast(I18N.tr('A preparar o PDF…'));
-  Promise.all([call('apiPrintData', S.token, kind, kind === 'PRESENCE' ? (PRM || prMonthFirst(prMid(PRW))) : PRW, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF)]).then(function (r) {
-    var D = r[0];
-    var doc = prBuildPdf(window.jspdf.jsPDF, D);
-    var name = kind === 'PRESENCE' ? 'Presencas_CCM_' + D.mon.slice(0, 7).replace('-', '') + '.pdf' :
-      (kind === 'AREA' ? 'Plano_semana_' + D.area : kind === 'AGENDA' ? 'Agenda_semana' : 'Resumo_semana') + '_' + D.mon.replace(/-/g, '') + '.pdf';
-    prSaveBlob(doc.output('blob'), name);
-    done();
-  }).catch(function (e) { done(); toast(isNet(e.message) ? I18N.tr('Sem ligação: tente de novo.') : e.message); });
 }
 /* ============================================================
    v0.9.36 · CURSOS ONLINE (Skilla)
