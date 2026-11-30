@@ -2367,7 +2367,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.47 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.48 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -3881,11 +3881,15 @@ function prBuildPresencePdf(jsPDF, D) {
     font('normal', 5.6); col(C.muted); doc.text('staff clínico', M + 8 + doc.getTextWidth('Staff por semana') + 30, y + 11);
     (D.weeks || []).forEach(function (w) {
       var x1 = GX + w.f * DW + 1.5, x2 = GX + (w.t + 1) * DW - 1.5, h = 14;
-      var surg = w.surg && w.own, f = !w.own ? [248, 249, 250] : surg ? C.pink : [240, 242, 244], d = surg ? C.pinkB : C.line;
-      fill(f); draw(d); doc.setLineWidth(0.5); doc.roundedRect(x1, y + 1, x2 - x1, h, 3, 3, 'FD');
-      var t = w.n + (w.n === 1 ? ' pessoa' : ' pessoas') + (surg ? ' · cirúrgica' : '');
+      /* v0.9.48: confermate piene; solo previste = bordo tratteggiato e «prev.» */
+      var surg = w.surg && w.own, prevOnly = w.nc === 0 && w.n > 0, nc = w.nc == null ? w.n : w.nc;
+      var f = !w.own ? [248, 249, 250] : surg ? C.pink : [240, 242, 244], d = surg ? C.pinkB : C.line;
+      fill(prevOnly ? [255, 255, 255] : f); draw(d); doc.setLineWidth(0.5); if (prevOnly) doc.setLineDashPattern([2, 1.5], 0);
+      doc.roundedRect(x1, y + 1, x2 - x1, h, 3, 3, 'FD'); doc.setLineDashPattern([], 0);
+      var who = nc === w.n ? w.n + (w.n === 1 ? ' pessoa' : ' pessoas') : nc ? nc + ' + ' + (w.n - nc) + ' prev.' : w.n + (w.n === 1 ? ' prevista' : ' previstas');
+      var t = who + (surg ? ' · cirúrgica' : '');
       font(surg ? 'bold' : 'normal', 6.6); col(!w.own ? [175, 180, 185] : surg ? C.red : C.ink);
-      var tw = x2 - x1 - 6; if (doc.getTextWidth(t) > tw) t = String(w.n) + (surg ? ' · cir.' : '');
+      var tw = x2 - x1 - 6; if (doc.getTextWidth(t) > tw) t = (nc === w.n ? String(w.n) : nc + '+' + (w.n - nc)) + (surg ? ' · cir.' : '');
       if (doc.getTextWidth(t) <= tw + 4) doc.text(t, (x1 + x2) / 2, y + 10.5, { align: 'center' });
     });
     return y + WB_H;
