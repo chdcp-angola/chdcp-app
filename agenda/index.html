@@ -2367,7 +2367,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.46 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.47 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -3847,6 +3847,7 @@ function prBuildPresencePdf(jsPDF, D) {
     font(p.tbd ? 'bolditalic' : 'bold', sz); col(p.tbd ? C.muted : C.ink); doc.text(cut(p.n, LAB - 50), M + 8, y + rowH / 2 + (two ? 1 : 2.4));
     if (two) { font('normal', sz - 1.4); col(C.muted); doc.text(cut(p.role, LAB - 50), M + 8, y + rowH / 2 + sz - 0.5); }
     font('bold', sz - 0.6); col(c0); doc.text(p.area === 'GESTAO' ? 'Gestão' : p.area === 'LSS' ? 'Apoio' : p.area, M + LAB - 32, y + rowH / 2 + 2.4);
+    if (p.area === 'GESTAO' && rowH >= 17) { font('normal', sz - 2); col(C.muted); doc.text('fora dos totais', M + LAB - 32, y + rowH / 2 + sz - 0.5); }
     p.st.forEach(function (s) {
       var x1 = GX + s.f * DW + 1.5, x2 = GX + (s.t + 1) * DW - 1.5, h = Math.max(8, Math.min(rowH - 6, 16)), by = y + (rowH - h) / 2;
       /* confermata: barra piena nel colore dell'area; prevista: tratteggiata, chiara */
@@ -3877,7 +3878,7 @@ function prBuildPresencePdf(jsPDF, D) {
      le settimane che appartengono al mese vicino (giovedì fuori dal mese) sono più chiare */
   function weekBand(y) {
     font('bold', 6.8); col(C.red); doc.text('Staff por semana', M + 8, y + 11);
-    font('normal', 5.6); col(C.muted); doc.text('pessoas CCM', M + 8 + doc.getTextWidth('Staff por semana') + 30, y + 11);
+    font('normal', 5.6); col(C.muted); doc.text('staff clínico', M + 8 + doc.getTextWidth('Staff por semana') + 30, y + 11);
     (D.weeks || []).forEach(function (w) {
       var x1 = GX + w.f * DW + 1.5, x2 = GX + (w.t + 1) * DW - 1.5, h = 14;
       var surg = w.surg && w.own, f = !w.own ? [248, 249, 250] : surg ? C.pink : [240, 242, 244], d = surg ? C.pinkB : C.line;
