@@ -436,6 +436,17 @@ I18N.add([
   ['Learning & Assessment ainda não ligado à Agenda.', 'Learning & Assessment not yet linked to the Agenda.', 'Learning & Assessment non ancora collegato all\'Agenda.'],
   ['Sem ligação ao servidor. Tente de novo.', 'No connection to the server. Try again.', 'Nessuna connessione al server. Riprova.']
 ]);
+I18N.add([
+  /* v42d · Adicionar formando (avaliação teórica) */
+  ['➕ Adicionar formando', '➕ Add trainee', '➕ Aggiungi formando'],
+  ['🔎 Nome de quem fez a prova…', '🔎 Name of who took the test…', '🔎 Nome di chi ha fatto la prova…'],
+  ['Todas as pessoas do Training Hub, de qualquer área. Quem não aparece tem de ser criado primeiro no Hub (PEOPLE_MASTER).', 'All people in the Training Hub, from any area. Anyone missing must first be created in the Hub (PEOPLE_MASTER).', 'Tutte le persone del Training Hub, di qualsiasi area. Chi non compare va prima creato nel Hub (PEOPLE_MASTER).'],
+  ['Escreva pelo menos uma parte do nome.', 'Type at least part of the name.', 'Scrivi almeno una parte del nome.'],
+  ['Nenhum nome encontrado.', 'No name found.', 'Nessun nome trovato.'],
+  ['adicionado', 'added', 'aggiunto'],
+  [/^Adicionado: (.*)$/, 'Added: $1', 'Aggiunto: $1'],
+  [/^\+ (\d+) · escreva mais letras$/, '+ $1 · type more letters', '+ $1 · scrivi altre lettere']
+]);
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ I18N.start(); }); else I18N.start();</script>
 <header class="top">

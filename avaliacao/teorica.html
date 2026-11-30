@@ -210,6 +210,17 @@ I18N.add([
   ['Learning & Assessment ainda não ligado à Agenda.', 'Learning & Assessment not yet linked to the Agenda.', 'Learning & Assessment non ancora collegato all\'Agenda.'],
   ['Sem ligação ao servidor. Tente de novo.', 'No connection to the server. Try again.', 'Nessuna connessione al server. Riprova.']
 ]);
+I18N.add([
+  /* v42d · Adicionar formando (avaliação teórica) */
+  ['➕ Adicionar formando', '➕ Add trainee', '➕ Aggiungi formando'],
+  ['🔎 Nome de quem fez a prova…', '🔎 Name of who took the test…', '🔎 Nome di chi ha fatto la prova…'],
+  ['Todas as pessoas do Training Hub, de qualquer área. Quem não aparece tem de ser criado primeiro no Hub (PEOPLE_MASTER).', 'All people in the Training Hub, from any area. Anyone missing must first be created in the Hub (PEOPLE_MASTER).', 'Tutte le persone del Training Hub, di qualsiasi area. Chi non compare va prima creato nel Hub (PEOPLE_MASTER).'],
+  ['Escreva pelo menos uma parte do nome.', 'Type at least part of the name.', 'Scrivi almeno una parte del nome.'],
+  ['Nenhum nome encontrado.', 'No name found.', 'Nessun nome trovato.'],
+  ['adicionado', 'added', 'aggiunto'],
+  [/^Adicionado: (.*)$/, 'Added: $1', 'Aggiunto: $1'],
+  [/^\+ (\d+) · escreva mais letras$/, '+ $1 · type more letters', '+ $1 · scrivi altre lettere']
+]);
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ I18N.start(); }); else I18N.start();</script></head><body>
 <header class="top"><button class="back" id="bk" aria-label="Menu">‹</button><div class="ttl"><b id="tt">Avaliação teórica</b><span id="ts">Learning &amp; Assessment</span></div><span id="hmw"></span></header>
@@ -267,6 +278,7 @@ function pick(){
   }).catch(fail);
 }
 function fail(e){ var m = errTxt(e.message); if (/sessão/.test(m)) { laNav('home'); return; } $('app').innerHTML = '<div class="card"><div class="err">' + esc(m) + '</div><button class="btn" id="rt">Tentar de novo</button></div>'; $('rt').onclick = start; }
+var ALLP = null;   /* v42d: persone del Hub per «Adicionar formando» (una volta per sessione) */
 function load(id, fb){
   $('app').innerHTML = '<div class="load">A carregar…</div>';
   call('laTheoryContext', [AUTH, id, fb]).then(function(c){
@@ -288,11 +300,37 @@ function draw(){
   /* v41d: cerca per nome (filtra la lista nel telefono, le note già scritte restano) */
   if (c.people.length > 1) h += '<div style="position:relative;margin:0 0 8px"><input class="inp" id="tq" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🔎 Procurar por nome…" style="margin:0;padding-right:56px"><span class="note" id="tqn" style="position:absolute;right:12px;top:50%;transform:translateY(-50%)"></span></div>';
   h += '<div class="plist">' + (c.people.length ? c.people.map(function(p){
-    var sub = [p.cohort, p.att === 'PRESENT' ? 'presente' : (p.att === 'ABSENT' ? 'ausente' : '')].filter(Boolean).join(' · ');
+    var sub = [p.cohort, p.att === 'PRESENT' ? 'presente' : (p.att === 'ABSENT' ? 'ausente' : ''), p.added ? 'adicionado' + (p.area ? ' · ' + p.area : '') : ''].filter(Boolean).join(' · ');
     return '<div class="prow" data-n="' + esc(nkey(p.name)) + '"><div class="nm"><a href="#" data-lanav="person:' + esc(p.id) + '">' + esc(p.name) + '</a><span>' + esc(sub) + '</span></div>' +
       '<input class="score" data-p="' + esc(p.id) + '" inputmode="decimal" placeholder="—" value="' + esc(D.raw[p.id] == null ? '' : D.raw[p.id]) + '"><span class="pct" id="pc_' + esc(p.id) + '"></span></div>';
   }).join('') : '<div class="card note">Sem formandos da área ' + esc(a.area) + '.</div>') + '</div>';
+  /* v42d: aggiungere un formando di un'altra area o che non risulta presente */
+  h += '<div id="addw" style="margin:10px 0 70px"><button class="btn sec" id="addb" style="margin:0">➕ Adicionar formando</button>' +
+    '<div id="addp" style="display:none"><input class="inp" id="aq" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🔎 Nome de quem fez a prova…" style="margin:8px 0">' +
+    '<div id="ar"></div><p class="note" style="margin:6px 2px">Todas as pessoas do Training Hub, de qualquer área. Quem não aparece tem de ser criado primeiro no Hub (PEOPLE_MASTER).</p></div></div>';
   $('app').innerHTML = h;
+  $('addb').onclick = function(){
+    $('addb').style.display = 'none'; $('addp').style.display = '';
+    var go = function(){ $('aq').focus(); addList(''); };
+    if (ALLP) { go(); return; }
+    $('ar').innerHTML = '<div class="note">A carregar…</div>';
+    call('laTheoryPeople', [AUTH]).then(function(l){ ALLP = l; go(); }).catch(function(e){ $('ar').innerHTML = '<div class="err">' + esc(errTxt(e.message)) + '</div>'; });
+  };
+  var addList = function(v){
+    var q = nkey(v).split(' ').filter(Boolean), have = {};
+    c.people.forEach(function(p){ have[p.id] = true; });
+    var l = (ALLP || []).filter(function(p){ if (have[p.id]) return false; var n = nkey(p.name); return q.every(function(w){ return n.indexOf(w) >= 0; }); });
+    $('ar').innerHTML = !q.length ? '<div class="note">Escreva pelo menos uma parte do nome.</div>' : !l.length ? '<div class="note">Nenhum nome encontrado.</div>' :
+      l.slice(0, 12).map(function(p){ return '<button class="hrow addone" data-id="' + esc(p.id) + '" style="width:100%;text-align:left"><b>' + esc(p.name) + '</b><span class="note"> · ' + esc((p.areas || []).join(', ') || 'sem área') + '</span></button>'; }).join('') +
+      (l.length > 12 ? '<div class="note">+ ' + (l.length - 12) + ' · escreva mais letras</div>' : '');
+    Array.prototype.forEach.call(document.querySelectorAll('.addone'), function(b){ b.onclick = function(){
+      var p = (ALLP || []).filter(function(x){ return x.id === b.getAttribute('data-id'); })[0]; if (!p) return;
+      c.people.push({ id: p.id, name: p.name, cohort: p.cohort, att: '', added: true, area: (p.areas || [])[0] || '' });
+      draw(); var el = document.querySelector('.score[data-p="' + p.id + '"]'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); }
+      toast('Adicionado: ' + p.name);
+    }; });
+  };
+  if ($('aq')) $('aq').oninput = function(){ addList(this.value); };
   if ($('nbBack')) $('nbBack').onclick = function(){ if (!LA.p.activityId) { CTX = null; SAVED_MSG = ''; $('bar').innerHTML = ''; pick(); } else laBack(); };
   SAVED_MSG = '';
   $('bar').innerHTML = '<div class="savebar"><button class="btn" id="save">Guardar notas</button></div>';
