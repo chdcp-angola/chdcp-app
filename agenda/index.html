@@ -209,6 +209,7 @@ input{font-family:inherit;font-size:16px}
 .prper{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}.prper .ar{width:34px;height:34px;border-radius:9px;background:var(--bg);font-weight:800;font-size:18px;color:var(--brand)}.prper .ar:disabled{opacity:.35}.prper .t{flex:1;text-align:center}.prper .t b{display:block;font-size:15px}.prper .t small{color:var(--muted);font-size:11.5px}
 .prchips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}.prchips button{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);white-space:nowrap;flex:none}.prchips button.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand)}
 .prstate{display:flex;gap:6px;margin-bottom:6px}.prstate span{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:11px;color:var(--muted);line-height:1.25}.prstate b{display:block;color:var(--ink);font-size:14px}
+.contic{width:52px;height:52px;border-radius:12px;background:var(--brand-soft);display:grid;place-items:center;font-size:26px;flex:none}
 .prcard{display:flex;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--brand-line);border-radius:14px;padding:9px;margin-bottom:8px;align-items:center}.prcard svg{width:84px;height:59px;border-radius:6px;border:1px solid var(--line);flex:none}.prcard .tx b{font-size:14px;display:block}.prcard .tx small{font-size:11.5px;color:var(--muted);line-height:1.3;display:block;margin-top:2px}.prcard .go{margin-left:auto;color:var(--brand);font-size:20px;font-weight:800;padding-left:4px}
 .prrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:13.5px}.prrow .n{font-weight:800;min-width:74px}.prrow small{color:var(--muted);font-size:11.5px;flex:1}
 .prall{display:block;width:100%;background:var(--brand);color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:800;font-size:14px;margin-top:6px}
@@ -219,6 +220,7 @@ input{font-family:inherit;font-size:16px}
 .prsh .prspin{width:28px;height:28px;border:3px solid var(--brand-line);border-top-color:var(--brand);border-radius:50%;animation:prspin .8s linear infinite}@keyframes prspin{to{transform:rotate(360deg)}}
 .prnoprev{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;text-align:center}.prnoprev svg{width:170px;height:120px;border:1px solid var(--line);border-radius:8px}.prnoprev small{font-size:12px;color:var(--muted);max-width:260px}
 .prsh .propt{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}.prsh .propt input{display:none}.prsh .propt i{width:40px;height:23px;border-radius:12px;background:#cfd6da;position:relative;flex:none;transition:.15s}.prsh .propt i:after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.15s}.prsh .propt input:checked+i{background:var(--brand)}.prsh .propt input:checked+i:after{left:20px}
+.prsh .prfmtb{display:flex;background:#e4e8ea;border-radius:10px;padding:3px;gap:3px}.prsh .prfmtb button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted)}.prsh .prfmtb button.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px #0002}
 .prsh .practs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.prsh .practs button{padding:13px;border-radius:12px;font-size:14px;font-weight:700}.prsh .practs .p{background:var(--brand);color:#fff}.prsh .practs .s{background:var(--bg);border:1px solid var(--line)}.prsh .practs button:disabled{opacity:.45}.prsh .prclose{display:block;margin:10px auto 0;font-size:13px}
 .abtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--brand-line);border-radius:var(--r);padding:13px 14px;min-height:60px}
 .abtn .ic{font-size:22px;width:30px;text-align:center;flex:none}
@@ -1208,6 +1210,20 @@ I18N.add([
   ["Pré-visualização não disponível neste navegador: descarregue ou partilhe o PDF.", "Preview not available in this browser: download or share the PDF.", "Anteprima non disponibile in questo browser: scarica o condividi il PDF."],
   ["Partilha não disponível aqui: o PDF foi descarregado.", "Sharing not available here: the PDF was downloaded.", "Condivisione non disponibile qui: il PDF è stato scaricato."],
   ["Plano de missões não disponível.", "Mission plan not available.", "Piano missioni non disponibile."]
+]);
+I18N.add([
+  /* v0.9.44 conteúdos e formato 16:9 */
+  ["Conteúdos", "Contents", "Contenuti"],
+  ["Materiais da sua área · Google Drive", "Materials for your area · Google Drive", "Materiali della tua area · Google Drive"],
+  ["Materiais da sua área", "Materials for your area", "Materiali della tua area"],
+  ["Pasta principal", "Main folder", "Cartella principale"],
+  ["Todas as áreas, organizadas por pasta", "All areas, organised by folder", "Tutte le aree, organizzate per cartella"],
+  ["Por área", "By area", "Per area"],
+  ["As suas áreas", "Your areas", "Le tue aree"],
+  ["Ainda não há conteúdos para as suas áreas.", "There are no contents for your areas yet.", "Non ci sono ancora contenuti per le tue aree."],
+  ["Abre no Google Drive. Os ficheiros não ficam no telemóvel, a não ser que os descarregue.", "Opens in Google Drive. Files are not stored on the phone unless you download them.", "Si apre in Google Drive. I file non restano sul telefono, a meno che tu non li scarichi."],
+  ["Formato", "Format", "Formato"],
+  ["16:9 slide", "16:9 slide", "16:9 slide"]
 ]);
 
 /*I18N:END*/
@@ -2220,6 +2236,8 @@ function homeTiles() {
   if (dpvCanSee()) t.push({ k: 'DPV', ic: '🗂️', t: 'Planos para validar', d: 'Detailed Plan · rever e aprovar' });
   /* v0.9.36: cursos online (Skilla) da área */
   if (S.user && S.user.cur) t.push({ k: 'CUR', ic: '💻', t: 'Cursos online', d: S.user.cur + ' curso(s) · Skilla' });
+  /* v0.9.44: conteúdos nas pastas Google Drive da área (ADMIN / Direcção: pasta principal) */
+  if (S.user && S.user.cont) t.push({ k: 'CONT', ic: '📚', t: 'Conteúdos', d: 'Materiais da sua área · Google Drive' });
   /* v0.9.33: impressões da semana (ADMIN) */
   if (S.user && S.user.role === 'ADMIN') t.push({ k: 'PRINT', ic: '🖨️', t: 'Impressões', d: 'Resumo e plano da semana' });
   return t;
@@ -2349,7 +2367,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.43 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.44 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -2369,6 +2387,7 @@ function renderHome() {
       else if (k === 'MISS') { NAV = []; go(screenMissions); }
       else if (k === 'DPV') { NAV = []; go(screenDpvList); }
       else if (k === 'CUR') { NAV = []; go(screenCourses); }
+      else if (k === 'CONT') { NAV = []; go(screenContents); }
       else if (k === 'PRINT') { NAV = []; go(function () { screenPrint(); }); }
       else if (k === 'CAL') { NAV = []; go(screenCalFeed); }
       else if (k === 'TOJ') { NAV = []; go(screenTojMenu); }
@@ -3250,14 +3269,18 @@ function screenPrint(mon) {
 }
 
 /* ---------- foglio in basso: anteprima, opzioni, azioni ---------- */
-var PR_OPT = { tent: true, sup: true };   /* opzioni di «Presenças» (restano per la sessione) */
+var PR_OPT = { tent: true, sup: true, fmt: 'A4' };   /* opzioni (restano per la sessione); fmt: A4 | 169 */
+/* v0.9.44: formato delle stampe orizzontali — A4 (842×595 pt) o slide 16:9 (960×540 pt, come PowerPoint) */
+function prPageFmt() { return PR_OPT.fmt === '169' ? [960, 540] : 'a4'; }
+function prHasFmt(kind) { return kind === 'AGENDA' || kind === 'SUMMARY' || kind === 'PRESENCE'; }
 function prTitle(kind, area) {
   return kind === 'AGENDA' ? 'Agenda da semana' : kind === 'SUMMARY' ? 'Resumo da semana' : kind === 'PRESENCE' ? 'Presenças CCM em Luanda' :
     kind === 'ALLAREAS' ? 'Todos os planos por área' : I18N.tr('Plano da semana') + ' · ' + area;
 }
 function prFileName(kind, D) {
-  if (kind === 'PRESENCE') return 'Presencas_CCM_' + D.mon.slice(0, 7).replace('-', '') + '.pdf';
-  return (kind === 'AREA' ? 'Plano_semana_' + D.area : kind === 'AGENDA' ? 'Agenda_semana' : kind === 'ALLAREAS' ? 'Planos_semana_todas_areas' : 'Resumo_semana') + '_' + D.mon.replace(/-/g, '') + '.pdf';
+  var sx = prHasFmt(kind) && PR_OPT.fmt === '169' ? '_16x9' : '';
+  if (kind === 'PRESENCE') return 'Presencas_CCM_' + D.mon.slice(0, 7).replace('-', '') + sx + '.pdf';
+  return (kind === 'AREA' ? 'Plano_semana_' + D.area : kind === 'AGENDA' ? 'Agenda_semana' : kind === 'ALLAREAS' ? 'Planos_semana_todas_areas' : 'Resumo_semana') + '_' + D.mon.replace(/-/g, '') + sx + '.pdf';
 }
 /* filtri di «Presenças» applicati sul telefono (nessuna nuova chiamata) */
 function prApplyOpt(D) {
@@ -3283,6 +3306,7 @@ function prSheet(kind, area) {
   sh.innerHTML = '<div class="prdim" id="prShX"></div><div class="prsheet" role="dialog" aria-label="' + esc(I18N.tr(prTitle(kind, area))) + '"><div class="prgrab"></div>' +
     '<h2>' + esc(I18N.tr(prTitle(kind, area))) + '</h2><div class="prsub" id="prShSub">' + esc(sub) + ' · ' + esc(I18N.tr('A preparar o PDF…')) + '</div>' +
     '<div class="prprev" id="prShPrev"><div class="prspin"></div></div>' +
+    (prHasFmt(kind) ? '<div class="propt prfmt"><span>' + esc(I18N.tr('Formato')) + '</span><span class="prfmtb"><button data-f="A4" class="' + (PR_OPT.fmt === 'A4' ? 'on' : '') + '">A4</button><button data-f="169" class="' + (PR_OPT.fmt === '169' ? 'on' : '') + '">' + esc(I18N.tr('16:9 slide')) + '</button></span></div>' : '') +
     (kind === 'PRESENCE' ? '<label class="propt"><span>' + esc(I18N.tr('Mostrar missões previstas')) + '</span><input type="checkbox" id="prOptT"' + (PR_OPT.tent ? ' checked' : '') + '><i></i></label>' +
       '<label class="propt"><span>' + esc(I18N.tr('Tradutores e apoio à missão')) + '</span><input type="checkbox" id="prOptS"' + (PR_OPT.sup ? ' checked' : '') + '><i></i></label>' : '') +
     '<div class="practs"><button class="s" id="prDl" disabled>⬇️ ' + esc(I18N.tr('Descarregar')) + '</button><button class="p" id="prSh2" disabled>↗️ ' + esc(I18N.tr('Partilhar')) + '</button></div>' +
@@ -3311,6 +3335,13 @@ function prSheet(kind, area) {
     if (!document.body.contains(sh)) return;
     $('prShPrev').innerHTML = '<div class="prnoprev"><small>' + esc(isNet(e.message) ? I18N.tr('Sem ligação: tente de novo.') : e.message) + '</small></div>';
     $('prShSub').textContent = sub;
+  });
+  Array.prototype.forEach.call(sh.querySelectorAll('.prfmtb button'), function (b) {
+    b.onclick = function () {
+      PR_OPT.fmt = b.dataset.f;
+      Array.prototype.forEach.call(sh.querySelectorAll('.prfmtb button'), function (x) { x.classList.toggle('on', x === b); });
+      if (D) render();
+    };
   });
   if ($('prOptT')) $('prOptT').onchange = function () { PR_OPT.tent = this.checked; if (D) render(); };
   if ($('prOptS')) $('prOptS').onchange = function () { PR_OPT.sup = this.checked; if (D) render(); };
@@ -3572,7 +3603,7 @@ function prBuildAreaPdf2(jsPDF, D, doc0) {
 /* v0.9.39 · «Agenda da semana»: griglia aree × giorni (manhã / tarde) + linee di presenza dei formatori CCM.
    Una pagina A4 orizzontale: se non entra, prima testo più piccolo e titoli su meno righe, poi pagine in più. */
 function prBuildAgendaPdf(jsPDF, D) {
-  var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true });
+  var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: prPageFmt(), compress: true });
   var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
   var M = 18, A = D.assets || {};
   var C = { red: [139, 0, 0], ink: [26, 26, 26], grey: [85, 85, 85], muted: [125, 133, 139], line: [214, 219, 223], cell: [246, 247, 248],
@@ -3740,7 +3771,7 @@ function prBuildAgendaPdf(jsPDF, D) {
    v0.9.42: niente blocco in fondo, Gantt a tutta pagina, barre piene nel colore dell'area, «A definir» per i TBD,
    sezione separata «Tradutores e apoio à missão» (LSS) sotto una linea netta */
 function prBuildPresencePdf(jsPDF, D) {
-  var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4', compress: true });
+  var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: prPageFmt(), compress: true });
   var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 18, A = D.assets || {};
   var C = { red: [139, 0, 0], ink: [26, 26, 26], grey: [85, 85, 85], muted: [125, 133, 139], line: [214, 219, 223],
     pink: [251, 236, 236], pinkB: [236, 196, 196], we: [236, 237, 239], hol: [222, 224, 228], orange: [214, 120, 0] };
@@ -3869,7 +3900,7 @@ function prBuildPdf(jsPDF, D) {
   if (D.kind === 'AREA') return prBuildAreaPdf2(jsPDF, D);
   if (D.kind === 'AGENDA') return prBuildAgendaPdf(jsPDF, D);
   var land = D.kind === 'SUMMARY';
-  var doc = new jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'pt', format: 'a4', compress: true });
+  var doc = new jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'pt', format: land ? prPageFmt() : 'a4', compress: true });
   var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
   var M = 36, TOP = 0, A = D.assets || {};
   var C = { red: [139, 0, 0], ink: [26, 26, 26], grey: [85, 85, 85], muted: [120, 128, 134], line: [217, 222, 226], soft: [251, 236, 236], head: [246, 236, 235], zebra: [248, 249, 250], ok: [17, 128, 74], wait: [164, 106, 0] };
@@ -4033,6 +4064,28 @@ function prSaveBlob(blob, name) {
 /* ============================================================
    v0.9.36 · CURSOS ONLINE (Skilla)
    ============================================================ */
+/* ============================================================
+   v0.9.44 · CONTEÚDOS (pastas Google Drive por área)
+   Formandos, formadores e pontos focais: as pastas das suas áreas.
+   ADMIN, Direcção (visibilidade FULL): a pasta principal e todas as áreas.
+   O link abre o Google Drive (app ou navegador); nada é descarregado aqui.
+   ============================================================ */
+function contOpen(url) { var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); }
+function screenContents() {
+  loadingPage('Conteúdos', 'Google Drive');
+  call('apiContents', S.token).then(function (r) {
+    var h = bhead('Conteúdos', r.all ? I18N.tr('Todas as áreas') : I18N.tr('Materiais da sua área')) + '<div class="body">';
+    if (r.root) h += '<button class="prcard controw" data-u="' + esc(r.root) + '"><span class="contic">🗂️</span><span class="tx"><b>' + esc(I18N.tr('Pasta principal')) + '</b><small>' + esc(I18N.tr('Todas as áreas, organizadas por pasta')) + '</small></span><span class="go">↗</span></button>';
+    if (r.folders.length) h += '<div class="sec">' + esc(I18N.tr(r.all ? 'Por área' : 'As suas áreas')) + '</div>';
+    r.folders.forEach(function (f) {
+      h += '<button class="prcard controw" data-u="' + esc(f.url) + '"><span class="contic">📁</span><span class="tx"><b>' + esc(f.area) + '</b><small>' + esc(I18N.tr(f.title)) + '</small></span><span class="go">↗</span></button>';
+    });
+    if (!r.root && !r.folders.length) h += '<div class="empty">' + esc(I18N.tr('Ainda não há conteúdos para as suas áreas.')) + '</div>';
+    h += '<p class="muted small" style="margin-top:12px">' + esc(I18N.tr('Abre no Google Drive. Os ficheiros não ficam no telemóvel, a não ser que os descarregue.')) + '</p>';
+    page(h + '</div>');
+    Array.prototype.forEach.call(document.querySelectorAll('.controw'), function (b) { b.onclick = function () { contOpen(b.dataset.u); }; });
+  }).catch(function (e) { errorPage('Conteúdos', '', e.message, function () { screenContents(); }); });
+}
 function screenCourses() {
   loadingPage('Cursos online', 'Skilla');
   call('apiCourses', S.token).then(function (r) {
