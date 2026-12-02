@@ -361,6 +361,7 @@ input{font-family:inherit;font-size:16px}
 .plan .pl span{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
 .plan .sk1{font-size:12.5px;padding:2px 0}
 .plorig{margin-top:4px}.plorig summary{cursor:pointer;padding:4px 0}
+.lcarow{display:flex;gap:6px;align-items:stretch}.lcarow .chgrow{flex:1;min-width:0}.lcarow .lcadone{align-self:center}
 .dpv-todo{background:#fff4d9;color:#a46a00}.dpv-re{background:var(--bad-soft);color:var(--bad)}.dpv-ok{background:var(--ok-soft);color:var(--ok)}.dpv-warn{color:#a46a00}.dpvf .link{margin:4px 0 0}.dpvf textarea{margin:4px 0 8px}.dpvv{white-space:normal}
 .plan summary,.card>summary{cursor:pointer;list-style:none}
 .card>summary::-webkit-details-marker{display:none}
@@ -1030,6 +1031,8 @@ I18N.add([
   ['Agenda alterada', 'Agenda changed', 'Agenda modificata'],
   ['OK, visto', 'OK, seen', 'OK, visto'],
   ['Cancelada', 'Cancelled', 'Annullata'],
+  ['Apresentação em falta', 'Presentation missing', 'Presentazione mancante'],
+  ['Tratado', 'Done', 'Fatto'],
   ['Retirada do plano', 'Removed from the plan', 'Tolta dal piano'],
   ['Nova', 'New', 'Nuova'],
   ['Reposta', 'Restored', 'Ripristinata'],
@@ -1304,7 +1307,7 @@ function head(sub, right) { return '<div class="top"><div class="bar"><div style
 
 /* v0.9.49 · telemetria di velocità: durata, peso e rete di ogni chiamata (niente nomi né dati),
    inviata a gruppi a apiPerfLog (foglio PERF_LOG, spegnibile da CONFIG PERF_LOG_ON) */
-var PERF_Q = [], PERF_T = null, PERF_SCR = 'home', APP_V = '0.9.53';
+var PERF_Q = [], PERF_T = null, PERF_SCR = 'home', APP_V = '0.9.54';
 function perfNet() { var c = navigator.connection || {}; return { net: c.effectiveType || '', dl: c.downlink || '', rtt: c.rtt || '' }; }
 function perfPush(fn, ms, b, ok) {
   if (fn === 'apiPerfLog' || fn === 'apiBench') return;
@@ -2334,6 +2337,42 @@ function chgCard() {
     l.slice(0, 6).map(function (c) { return '<button class="chgrow" data-id="' + esc(c.id) + '"><b>' + esc(c.t) + '</b><small>' + esc(chgLine(c)) + '</small></button>'; }).join('') +
     '<button class="link" id="chgok">OK, visto</button></div>';
 }
+/* v0.9.54 · Local Conditions: apresentação em falta (Chiara, Andrea, Giulia) */
+function lcaCard() {
+  var l = (ALL && ALL.user && ALL.user.lca) || [];
+  if (!l.length) return '';
+  return '<div class="chgcard lcacard"><div class="chgh">🖥 <b>' + esc(I18N.tr('Apresentação em falta')) + '</b><span>' + l.length + '</span></div>' +
+    l.slice(0, 8).map(function (a) {
+      return '<div class="lcarow"><button class="chgrow lcaopen" data-id="' + esc(a.act) + '"><b>' + esc(a.title) + '</b><small>' + esc(fmtDate(a.date, false) + ' · ' + a.area + (a.note ? ' · ' + a.note : '')) + '</small></button>' +
+        '<button class="mini ghost lcadone" data-al="' + esc(a.id) + '">✓ ' + esc(I18N.tr('Tratado')) + '</button></div>';
+    }).join('') + '</div>';
+}
+function bindLca() {
+  Array.prototype.forEach.call(document.querySelectorAll('.lcaopen'), function (b) {
+    b.onclick = function () { var a = findAct(b.dataset.id); if (a) openAct(a); else goAgenda(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.lcadone'), function (b) {
+    b.onclick = function () {
+      var id = b.dataset.al; b.disabled = true;
+      call('apiLcAlertDone', S.token, id).then(function () {
+        ALL.user.lca = (ALL.user.lca || []).filter(function (x) { return x.id !== id; });
+        if (S.user && S.user.lca) S.user.lca = ALL.user.lca;
+        renderHome();
+      }).catch(function (e) { b.disabled = false; toast(isNet(e.message) ? I18N.tr('Sem ligação: tente de novo.') : e.message); });
+    };
+  });
+}
+/* v0.9.54 · link della notifica «?act=ID»: apre la scheda dell'attività una volta */
+var DEEP_ACT_DONE = false;
+function deepAct() {
+  if (DEEP_ACT_DONE) return;
+  DEEP_ACT_DONE = true;
+  var id = '';
+  try { id = new URLSearchParams(location.search).get('act') || ''; } catch (e) { id = ''; }
+  if (!id) return;
+  var a = findAct(id);
+  if (a) setTimeout(function () { openAct(a); }, 0);
+}
 function bindChg() {
   if ($('chgok')) $('chgok').onclick = function () {
     var seen = chgSeen(); chgList().forEach(function (c) { seen.push(c.c); });
@@ -2389,11 +2428,12 @@ function renderHome() {
   if (ALL.warnings && ALL.warnings.length && /^(ADMIN|MANAGER)$/.test(u.role || '')) h += '<div class="warnbox">' + ALL.warnings.map(esc).join('<br>') + '</div>';
   h += pushCard();
   h += chgCard();
+  h += lcaCard();
   h += '<div class="hgrid"><div class="htiles"><div class="tiles">' + homeTiles().map(function (t) {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.53 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.54 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -2404,6 +2444,8 @@ function renderHome() {
   if ($('pushOff')) $('pushOff').onclick = pushDisable;
   pushRefresh();
   bindChg();
+  bindLca();
+  deepAct();
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (b) {
     b.onclick = function () {
       var k = b.dataset.k;
