@@ -1304,7 +1304,7 @@ function head(sub, right) { return '<div class="top"><div class="bar"><div style
 
 /* v0.9.49 · telemetria di velocità: durata, peso e rete di ogni chiamata (niente nomi né dati),
    inviata a gruppi a apiPerfLog (foglio PERF_LOG, spegnibile da CONFIG PERF_LOG_ON) */
-var PERF_Q = [], PERF_T = null, PERF_SCR = 'home', APP_V = '0.9.50';
+var PERF_Q = [], PERF_T = null, PERF_SCR = 'home', APP_V = '0.9.51';
 function perfNet() { var c = navigator.connection || {}; return { net: c.effectiveType || '', dl: c.downlink || '', rtt: c.rtt || '' }; }
 function perfPush(fn, ms, b, ok) {
   if (fn === 'apiPerfLog' || fn === 'apiBench') return;
@@ -2393,7 +2393,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.50 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.51 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
