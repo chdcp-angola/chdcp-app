@@ -5,12 +5,12 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- v0.9.50: niente font da Google (una connessione esterna in meno all'apertura): carattere del telefono -->
 <style>
 :root{--brand:#7d1d1a;--brand-soft:#f6eceb;--brand-line:#e8cfcd;--ink:#1b2124;--muted:#65727a;--faint:#93a0a7;--line:#e2e7ea;--bg:#f2f4f5;--card:#fff;
 --ok:#11804a;--ok-soft:#e5f4ec;--warn:#a46a00;--warn-soft:#fff4d9;--bad:#b8322f;--bad-soft:#fbe7e5;--info:#235fb8;--info-soft:#eaf2fd;--r:14px;--tap:48px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px}
+html,body{background:var(--bg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 input{font-family:inherit;font-size:16px}
 .wrap{max-width:760px;margin:0 auto;min-height:100vh;padding-bottom:40px}
@@ -1302,9 +1302,31 @@ function toast(t) { var d = document.createElement('div'); d.className = 'toast'
 function busy(on) { $('layer').innerHTML = on ? '<div class="loading">A carregar…</div>' : ''; }
 function head(sub, right) { return '<div class="top"><div class="bar"><div style="min-width:0"><h1>' + esc(APP_NAME) + '</h1><p>' + esc(sub || 'Agenda operativa CHDCP–CCM') + '</p></div>' + (right == null ? I18N.picker() : right) + '</div></div>'; }
 
+/* v0.9.49 · telemetria di velocità: durata, peso e rete di ogni chiamata (niente nomi né dati),
+   inviata a gruppi a apiPerfLog (foglio PERF_LOG, spegnibile da CONFIG PERF_LOG_ON) */
+var PERF_Q = [], PERF_T = null, PERF_SCR = 'home', APP_V = '0.9.50';
+function perfNet() { var c = navigator.connection || {}; return { net: c.effectiveType || '', dl: c.downlink || '', rtt: c.rtt || '' }; }
+function perfPush(fn, ms, b, ok) {
+  if (fn === 'apiPerfLog' || fn === 'apiBench') return;
+  var n = perfNet();
+  PERF_Q.push({ at: Date.now(), fn: fn, ms: Math.round(ms), b: b, ok: ok, net: n.net, dl: n.dl, rtt: n.rtt, pwa: IS_PWA, v: (typeof APP_V !== 'undefined' ? APP_V : ''), scr: PERF_SCR, dev: window.innerWidth < 700 ? 'phone' : 'desk' });
+  if (PERF_Q.length > 80) PERF_Q.splice(0, PERF_Q.length - 80);
+  if (!PERF_T) PERF_T = setTimeout(perfFlush, 20000);
+}
+function perfFlush() {
+  PERF_T = null;
+  if (!PERF_Q.length || !navigator.onLine) return;
+  var rows = PERF_Q.splice(0, 60);
+  try { google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {}).apiPerfLog(S.token || '', rows); } catch (e) { /* niente */ }
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') perfFlush(); });
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
-  return new Promise(function (ok, ko) {
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var dt = function () { return ((window.performance && performance.now) ? performance.now() : Date.now()) - t0; };
+  return new Promise(function (ok0, ko0) {
+    var ok = function (r) { var b = 0; try { b = JSON.stringify(r).length; } catch (e) { b = 0; } perfPush(fn, dt(), b, true); ok0(r); };
+    var ko = function (e) { perfPush(fn, dt(), 0, false); ko0(e); };
     google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
       var msg = (e && e.message) || String(e);
       if (msg.indexOf('SESSION:') >= 0) { S.token = null; LS.del('tok'); showPin(LS.get('last'), msg.replace(/^.*SESSION:\s*/, '')); }
@@ -1428,14 +1450,17 @@ function showPin(u, msg) {
   var login = function () {
     $('go').disabled = true;
     busy(true);
-    call('apiLogin', u.id, pin).then(function (r) {
+    call('apiLogin', u.id, pin, 1).then(function (r) {
       busy(false);
       pin = '';
       S.token = r.token; S.user = r.user;
       LS.set('tok', r.token); LS.set('last', { id: r.user.id, name: r.user.name });
       var rec = (LS.get('recent') || []).filter(function (x) { return x !== r.user.id; }); rec.unshift(r.user.id); LS.set('recent', rec.slice(0, 5));
       var cd = loadData(); if (!cd || cd.uid !== r.user.id) { dropData(); ALL = null; }
-      if (r.mustChangePin) showChangePin(); else sync(true);
+      if (r.mustChangePin) { showChangePin(); return; }
+      /* v0.9.50: l'agenda arriva già con il login (una chiamata in meno); se manca, si chiede come prima */
+      if (r.pack && r.pack.acts) { var pk = r.pack; pk.syncedAt = Date.now(); setData(pk); saveData(pk); S.user = pk.user; SYNC.state = ''; loadAgenda(); return; }
+      sync(true);
     }).catch(function (e) { busy(false); pin = ''; paint(); $('perr').textContent = e.message; });
   };
   Array.prototype.forEach.call($('pad').children, function (b) {
@@ -2055,6 +2080,7 @@ function leaveOk(fn) {
 }
 var HOME_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
 function bhead(title, sub) {
+  PERF_SCR = String(title || '').slice(0, 30);
   return '<div class="top"><div class="bar withback"><button class="back" id="bk" aria-label="Voltar">‹</button><div><h1>' + esc(title) + '</h1><p>' + esc(sub || '') + '</p></div>' +
     '<button class="hm" id="hm" title="Menu inicial">' + HOME_SVG + '<span>Início</span></button></div></div>';
 }
@@ -2367,7 +2393,7 @@ function renderHome() {
     return '<button class="tile" data-k="' + t.k + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.t) + '</b><small>' + esc(t.d) + '</small></button>';
   }).join('') + '</div></div><div class="htoday"><div class="sec hsec">As minhas actividades de hoje · ' + esc(fmtDate(today, true)) + '</div>' +
     (mine.length ? mine.map(function (a) { return hrow(a, today); }).join('') : '<div class="noact">Sem actividades suas hoje.</div>') + '</div></div>';
-  h += '<div class="foot">CHDCP Conecta · v0.9.48 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
+  h += '<div class="foot">CHDCP Conecta · v0.9.50 · <button class="link" id="privL" style="margin:0">🔒 ' + esc(I18N.tr('Privacidade')) + '</button>' + (pushOn() ? ' · <button class="link" id="pushOff" style="margin:0">🔔 Desactivar notificações</button>' : '') + '</div></div>';
   $('app').innerHTML = h;
   $('app').classList.remove('weekwide');
   $('app').classList.add('homewide');
@@ -3328,7 +3354,7 @@ function prSheet(kind, area) {
     $('prDl').disabled = false; $('prSh2').disabled = false;
   };
   var period = kind === 'PRESENCE' ? PRM : PRW;
-  Promise.all([call('apiPrintData', S.token, kind, period, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF)]).then(function (r) {
+  Promise.all([call('apiPrintData', S.token, kind, period, area), window.jspdf ? Promise.resolve() : loadJs(PR_JSPDF), prLoadPdfJs()]).then(function (r) {
     if (!document.body.contains(sh)) return;
     D = r[0]; render();
   }).catch(function (e) {
@@ -3355,725 +3381,18 @@ function prSheet(kind, area) {
   };
 }
 
-/* v0.9.34 · stampe PDF disegnate nel telefono (jsPDF): grafica del modello di progetto */
-/* v0.9.35 · «Plano da semana · área»: blocchi grafici (cartiglio, numeri, programma per giorno, schede delle aule, test, TOJ) */
-/* v0.9.43: doc0 = documento già aperto («Todos os planos num só PDF»): si aggiunge in coda */
-function prBuildAreaPdf2(jsPDF, D, doc0) {
-  var doc = doc0 || new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress: true });
-  if (doc0) doc.addPage('a4', 'portrait');
-  var P0 = doc.internal.getNumberOfPages();
-  var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-  var M = 34, CW = W - 2 * M, A = D.assets || {};
-  var C = {
-    red: [139, 0, 0], red2: [176, 46, 46], ink: [26, 26, 26], grey: [85, 85, 85], muted: [125, 133, 139], line: [214, 219, 223],
-    pink: [251, 236, 236], pinkB: [236, 196, 196], bg: [245, 247, 248], bgB: [226, 231, 234], ok: [17, 128, 74], okBg: [231, 245, 237],
-    wait: [164, 106, 0], waitBg: [253, 244, 225], teo: [41, 98, 168], teoBg: [230, 239, 250], pra: [17, 128, 74], praBg: [231, 245, 237],
-    ass: [126, 70, 160], assBg: [242, 234, 248], white: [255, 255, 255]
-  };
-  var col = function (c) { doc.setTextColor(c[0], c[1], c[2]); };
-  var fill = function (c) { doc.setFillColor(c[0], c[1], c[2]); };
-  var draw = function (c) { doc.setDrawColor(c[0], c[1], c[2]); };
-  var font = function (st, sz) { doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); };
-  var img = function (k, x, y, h) { var a = A[k]; if (!a) return; try { doc.addImage(a.d, a.t, x, y, h * a.r, h, k, 'FAST'); } catch (e) {} };
-  var fit = function (k, h, maxW) { var a = A[k]; if (!a) return { h: 0, w: 0 }; var w = Math.min(h * a.r, maxW); return { h: w / a.r, w: w }; };
-  var FOOT = 62, y = 0, page = 0;
-  var pages = [];
-
-  function header(first) {
-    page++;
-    var t = A.top; if (t) doc.addImage(t.d, t.t, 0, 0, W, W / t.r, 'top', 'FAST');
-    if (first) {
-      var pg = fit('progetto', 38, CW * 0.55), sp = fit('sponsor', 38, CW * 0.36);
-      img('progetto', M, 18 + (38 - pg.h) / 2, pg.h); img('sponsor', W - M - sp.w, 18 + (38 - sp.h) / 2, sp.h);
-      y = 70;
-    } else {
-      var p2 = fit('progetto', 16, CW * 0.35); img('progetto', M, 14, p2.h);
-      font('bold', 8.5); col(C.grey); doc.text(D.area + ' · ' + D.weekShort, W - M, 26, { align: 'right' });
-      draw(C.line); doc.setLineWidth(0.6); doc.line(M, 40, W - M, 40);
-      y = 52;
-    }
-  }
-  function footer() {
-    var pw = A.partner ? 24 * A.partner.r : 0;
-    img('partner', W - M - pw, H - FOOT + 6, 24);
-    var b = A.bottom; if (b) doc.addImage(b.d, b.t, 0, H - 20, W, 20, 'bottom', 'FAST');
-    draw(C.line); doc.setLineWidth(0.6); doc.line(M, H - FOOT, W - M, H - FOOT);
-    font('normal', 7.5); col(C.muted);
-    doc.text('Plano de formação · ' + D.area + ' · ' + D.weekShort, M, H - FOOT + 14);
-    pages.push(page);
-  }
-  function newPage() { footer(); doc.addPage(); header(false); }
-  function room(h) { if (y + h > H - FOOT - 10) { newPage(); return true; } return false; }
-  /* intestazione di sezione: numero in cerchio rosso + titolo + linea */
-  function section(n, t, sub, need) {
-    room(need || 60);
-    fill(C.red); doc.circle(M + 9, y + 9, 9, 'F');
-    font('bold', 10); col(C.white); doc.text(String(n), M + 9, y + 12.5, { align: 'center' });
-    font('bold', 12.5); col(C.ink); doc.text(t.toUpperCase(), M + 25, y + 13);
-    var tw = doc.getTextWidth(t.toUpperCase());
-    if (sub) { font('normal', 8.5); col(C.muted); doc.text(sub, M + 25 + tw + 8, y + 13); }
-    draw(C.pinkB); doc.setLineWidth(1); doc.line(M, y + 24, W - M, y + 24);
-    y += 34;
-  }
-  function chip(txt, x, yy, fg, bg, size) {
-    font('bold', size || 7); var w = doc.getTextWidth(txt) + 10, h = (size || 7) + 6;
-    fill(bg); doc.roundedRect(x, yy, w, h, h / 2, h / 2, 'F');
-    col(fg); doc.text(txt, x + 5, yy + h - 4.2);
-    return w;
-  }
-  var typeC = function (t) { return t === 'Prática' ? [C.pra, C.praBg] : t === 'Avaliação' ? [C.ass, C.assBg] : t === 'TOJ' ? [C.wait, C.waitBg] : [C.teo, C.teoBg]; };
-  function check(x, yy, c) { draw(c); doc.setLineWidth(1.6); doc.line(x, yy, x + 3.5, yy + 3.5); doc.line(x + 3.5, yy + 3.5, x + 10, yy - 3.5); }
-  function bullets(list, x, yy, w, fs, it) {
-    font(it ? 'italic' : 'normal', fs);
-    list.forEach(function (b) {
-      var lines = doc.splitTextToSize(b, w - 10);
-      fill(C.red2); doc.circle(x + 2.5, yy - fs * 0.32, 1.6, 'F');
-      col(it ? C.grey : C.ink); doc.text(lines, x + 9, yy, { lineHeightFactor: 1.28 });
-      yy += lines.length * fs * 1.28 + 3;
-    });
-    return yy;
-  }
-  function bulletsH(list, w, fs, it) { font(it ? 'italic' : 'normal', fs); return list.reduce(function (s, b) { return s + doc.splitTextToSize(b, w - 10).length * fs * 1.28 + 3; }, 0); }
-
-  header(true);
-  if (D.mock) {
-    font('bold', 7.5); col(C.wait); doc.text('MOCKUP · conteúdo ilustrativo', W / 2, 64, { align: 'center' });
-  }
-
-  /* ---- 1. cartiglio: area, settimana, formatore, stato ---- */
-  var bh = 92;
-  fill(C.pink); doc.roundedRect(M, y, CW, bh, 8, 8, 'F');
-  fill(C.red); doc.rect(M, y, 5, bh, 'F');
-  font('bold', 8); col(C.red); doc.text('PLANO DE FORMAÇÃO DA SEMANA', M + 18, y + 20);
-  font('bold', 21); col(C.ink); doc.text(D.areaName, M + 18, y + 44);
-  font('bold', 10.5); col(C.grey); doc.text(D.area, M + 18 + doc.getTextWidth(D.areaName) * 21 / 10.5 + 8, y + 44);
-  font('normal', 10.5); col(C.ink); doc.text(D.week, M + 18, y + 64);
-  font('normal', 9.5); col(C.grey); doc.text('Formador: ', M + 18, y + 80);
-  var fx = M + 18 + doc.getTextWidth('Formador: ');
-  font('bold', 9.5); col(C.ink); doc.text(D.trainer, fx, y + 80);
-  /* stato */
-  var sx = W - M - 168, sy = y + 16, okS = D.status.state === 'APROVADO', noS = D.status.state === 'SEM PLANO';
-  var sc = okS ? C.ok : noS ? C.muted : C.wait;
-  fill(C.white); draw(sc); doc.setLineWidth(1.2); doc.roundedRect(sx, sy, 152, 60, 6, 6, 'FD');
-  if (okS) check(sx + 14, sy + 20, C.ok);
-  font('bold', 12); col(sc); doc.text(okS ? 'APROVADO' : noS ? 'SEM PLANO' : 'EM VALIDAÇÃO', sx + (okS ? 32 : 12), sy + 24);
-  font('normal', 8); col(C.grey);
-  var stTxt = okS ? (D.status.by ? 'por ' + D.status.by + '\n' + D.status.role + (D.status.date ? ' · ' + D.status.date : '') : 'plano em uso') : noS ? 'sem Detailed Plan\npara esta semana' : 'aguarda a aprovação\ndo ponto focal CCM';
-  doc.text(doc.splitTextToSize(stTxt, 130), sx + 12, sy + 38);
-  y += bh + 12;
-
-  /* ---- riquadri numeri ---- */
-  var n = D.kpis.length, gap = 8, kw = (CW - gap * (n - 1)) / n, kh = 44;
-  D.kpis.forEach(function (k, i) {
-    var x = M + i * (kw + gap);
-    fill(C.bg); doc.roundedRect(x, y, kw, kh, 6, 6, 'F');
-    font('bold', 18); col(C.red); doc.text(String(k[0]), x + 10, y + 26);
-    var nw = doc.getTextWidth(String(k[0]));
-    font('bold', 8); col(C.ink); doc.text(doc.splitTextToSize(k[1], kw - nw - 26), x + 16 + nw, y + 19);
-    font('normal', 7.5); col(C.muted); if (k[2]) doc.text(k[2], x + 16 + nw, y + 33);
+/* v0.9.50 · i disegnatori dei PDF (prBuildPdf, prBuildAreaPdf2, prBuildAgendaPdf, prBuildPresencePdf) stanno in PrintPdfJs.gs:
+   arrivano dal server solo quando si stampa (prLoadPdfJs), poi restano nel telefono per questa versione */
+function prLoadPdfJs() {
+  if (typeof prBuildPdf === 'function') return Promise.resolve();
+  var k = 'ap_prjs_' + APP_V, src = null;
+  var run = function (t) { var el = document.createElement('script'); el.text = t; document.head.appendChild(el); if (typeof prBuildPdf !== 'function') throw new Error('PDF: código de impressão incompleto'); };
+  try { src = localStorage.getItem(k); } catch (e) { src = null; }
+  if (src) { try { run(src); return Promise.resolve(); } catch (e) { /* copia rovinata: si richiede */ } }
+  return call('apiPrintJs', S.token).then(function (t) {
+    run(t);
+    try { Object.keys(localStorage).forEach(function (x) { if (/^ap_prjs_/.test(x) && x !== k) localStorage.removeItem(x); }); localStorage.setItem(k, t); } catch (e) {}
   });
-  y += kh + 20;
-
-  /* ---- 2. programma giorno per giorno ---- */
-  section(1, 'Programa da semana', 'dia, hora, local', 90);
-  var TW = CW - 58 - 80 - 120; /* larghezza del titolo nella riga */
-  D.days.forEach(function (d) {
-    var rowsH = d.rows.map(function (r) { font('bold', 9.5); return Math.max(40, doc.splitTextToSize(r.title, TW).length * 12 + (r.group ? 12 : 0) + 16); });
-    var dh = rowsH.reduce(function (s, v) { return s + v; }, 0);
-    room(dh + 6);
-    fill(C.pink); doc.roundedRect(M, y, 54, dh, 6, 6, 'F');
-    fill(C.red); doc.rect(M, y + 6, 3, dh - 12, 'F');
-    font('bold', 13); col(C.red); doc.text(d.dow, M + 28, y + dh / 2 - 1, { align: 'center' });
-    font('bold', 9); col(C.ink); doc.text(d.date, M + 28, y + dh / 2 + 12, { align: 'center' });
-    fill(C.bg); doc.roundedRect(M + 58, y, CW - 58, dh, 6, 6, 'F');
-    var yy = y;
-    d.rows.forEach(function (r, i) {
-      var h = rowsH[i];
-      if (i) { draw(C.bgB); doc.setLineWidth(0.8); doc.line(M + 66, yy, W - M - 8, yy); }
-      font('bold', 10); col(C.ink); doc.text(r.time, M + 68, yy + 17);
-      font('bold', 9.5); col(C.ink); var tl = doc.splitTextToSize(r.title, TW); doc.text(tl, M + 140, yy + 17, { lineHeightFactor: 1.25 });
-      if (r.group) { font('normal', 8.5); col(C.grey); doc.text(r.group, M + 140, yy + 17 + tl.length * 12); }
-      var tc = typeC(r.type);
-      font('bold', 7); var cw2 = doc.getTextWidth(r.type.toUpperCase()) + 10;
-      chip(r.type.toUpperCase(), W - M - 12 - cw2, yy + 8, tc[0], tc[1]);
-      font('normal', 8); col(C.muted); doc.text(doc.splitTextToSize(r.place, 112), W - M - 12, yy + 31, { align: 'right' });
-      yy += h;
-    });
-    y += dh + 8;
-  });
-  y += 8;
-
-  /* ---- 3. piano delle lezioni ---- */
-  section(2, 'Plano das aulas', 'o que se aprende e como se avalia', D.lessons.length ? 220 : 80);
-  if (!D.lessons.length) {
-    fill(C.bg); doc.roundedRect(M, y, CW, 34, 6, 6, 'F');
-    font('normal', 10); col(C.grey);
-    doc.text(D.pending ? 'O plano desta semana ainda está em validação pelo ponto focal CCM.' : 'Sem Detailed Plan para as actividades desta semana.', M + 14, y + 21);
-    y += 46;
-  }
-  D.lessons.forEach(function (l, li) {
-    var gw = (CW - 30) / 2;
-    if (!l.obj.length) l.obj = ['—']; if (!l.know.length) l.know = ['—'];
-    if (!l.assess) l.assess = '—'; if (!l.success) l.success = '—';
-    var hObj = bulletsH(l.obj, gw, 9, l.objOrig), hKnow = bulletsH(l.know, gw, 9, l.knowOrig);
-    font('bold', 11.5); var tl = doc.splitTextToSize(l.title, CW - 24);
-    font('bold', 9); var aL = doc.splitTextToSize(l.assess, gw - 10), sL = doc.splitTextToSize(l.success, gw - 10);
-    var boxH = 18 + Math.max(aL.length, sL.length) * 11.5;
-    var h = 22 + 16 + tl.length * 14 + (l.group ? 12 : 0) + 14 + Math.max(hObj, hKnow) + 8 + boxH + 10;
-    room(h + 10);
-    var y0 = y;
-    /* cornice */
-    draw(C.line); doc.setLineWidth(0.8); fill(C.white); doc.roundedRect(M, y0, CW, h, 8, 8, 'FD');
-    /* striscia superiore con quando / dove / fase */
-    fill(C.bg); doc.roundedRect(M, y0, CW, 22, 8, 8, 'F'); doc.rect(M, y0 + 12, CW, 10, 'F');
-    font('bold', 8.5); col(C.red); doc.text(String(li + 1).padStart ? ('AULA ' + (li + 1)) : 'AULA', M + 12, y0 + 15);
-    font('bold', 8.5); col(C.ink); doc.text(l.when, M + 58, y0 + 15);
-    var ww = doc.getTextWidth(l.when);
-    font('normal', 8.5); col(C.grey); doc.text('·  ' + l.place, M + 64 + ww, y0 + 15);
-    var tc = typeC(l.type);
-    font('bold', 7); var w1 = doc.getTextWidth(l.phase.toUpperCase()) + 10, w2 = doc.getTextWidth(l.type.toUpperCase()) + 10;
-    chip(l.phase.toUpperCase(), W - M - 12 - w1, y0 + 5, C.red, C.pink);
-    chip(l.type.toUpperCase(), W - M - 18 - w1 - w2, y0 + 5, tc[0], tc[1]);
-    var yy = y0 + 22 + 16;
-    font('bold', 11.5); col(C.ink); doc.text(tl, M + 12, yy, { lineHeightFactor: 1.2 }); yy += tl.length * 14 - 2;
-    if (l.group) { font('normal', 8.5); col(C.muted); doc.text(l.group, M + 12, yy + 8); yy += 12; }
-    yy += 12;
-    /* due colonne: obiettivo | contenuti */
-    var x1 = M + 12, x2 = M + 18 + gw;
-    font('bold', 7.5); col(C.red); doc.text('OBJECTIVO', x1, yy); doc.text('CONTEÚDOS E COMPETÊNCIAS', x2, yy);
-    draw(C.line); doc.setLineWidth(0.6); doc.line(x2 - 8, yy - 6, x2 - 8, yy + Math.max(hObj, hKnow) + 4);
-    yy += 13;
-    bullets(l.obj, x1, yy, gw, 9, l.objOrig); bullets(l.know, x2, yy, gw, 9, l.knowOrig);
-    yy += Math.max(hObj, hKnow) + 4;
-    /* riga valutazione / criterio */
-    fill(C.assBg); doc.roundedRect(M + 8, yy, gw + 2, boxH, 5, 5, 'F');
-    fill(C.okBg); doc.roundedRect(x2 - 4, yy, gw + 4, boxH, 5, 5, 'F');
-    font('bold', 7); col(C.ass); doc.text('AVALIAÇÃO', x1 + 2, yy + 11);
-    font('bold', 9); col(C.ink); doc.text(aL, x1 + 2, yy + 23, { lineHeightFactor: 1.28 });
-    font('bold', 7); col(C.ok); doc.text('CRITÉRIO DE SUCESSO', x2 + 2, yy + 11);
-    font('bold', 9); col(C.ink); doc.text(sL, x2 + 2, yy + 23, { lineHeightFactor: 1.28 });
-    y = y0 + h + 12;
-  });
-
-  if (D.pending && D.lessons.length) { font('italic', 8.5); col(C.grey); doc.text('+ ' + D.pending + ' actividade(s) com plano ainda em validação.', M, y); y += 16; }
-  /* ---- 4. valutazioni del periodo ---- */
-  if (D.assessments.length) {
-    section(3, 'Avaliação do período', 'teste teórico no fim do mês', 90);
-    var rh = 22;
-    fill(C.assBg); doc.roundedRect(M, y, CW, 18 + rh * D.assessments.length + 4, 6, 6, 'F');
-    font('bold', 7.5); col(C.ass); doc.text('#', M + 12, y + 13); doc.text('DOMÍNIO', M + 32, y + 13); doc.text('INSTRUMENTO', M + CW * 0.6, y + 13); doc.text('APROVAÇÃO', M + CW * 0.85, y + 13);
-    var yy2 = y + 18;
-    D.assessments.forEach(function (a, i) {
-      draw([220, 205, 232]); doc.setLineWidth(0.6); doc.line(M + 8, yy2, W - M - 8, yy2);
-      font('bold', 9); col(C.ass); doc.text(String(i + 1), M + 12, yy2 + 15);
-      font('normal', 9); col(C.ink); doc.text(a.domain, M + 32, yy2 + 15); doc.text(a.type, M + CW * 0.6, yy2 + 15);
-      font('bold', 9.5); doc.text(a.crit, M + CW * 0.85, yy2 + 15);
-      yy2 += rh;
-    });
-    y = yy2 + 18;
-  }
-
-  /* ---- 5. priorità TOJ ---- */
-  if (D.toj.length) {
-    section(D.assessments.length ? 4 : 3, 'Prioridades TOJ', 'competências a observar no posto de trabalho', 80);
-    D.toj.forEach(function (s, i) {
-      font('normal', 9); var dl = doc.splitTextToSize(s.d, CW - 110);
-      var h = Math.max(24, dl.length * 11.5 + 12);
-      room(h + 4);
-      fill(i % 2 ? C.white : C.bg); doc.roundedRect(M, y, CW, h, 5, 5, 'F');
-      fill(C.red); doc.circle(M + 14, y + h / 2, 8, 'F');
-      font('bold', 9); col(C.white); doc.text(String(i + 1), M + 14, y + h / 2 + 3.2, { align: 'center' });
-      font('bold', 9); col(C.ink); doc.text(s.c, M + 30, y + h / 2 + 3.2);
-      font('normal', 9); col(C.ink); doc.text(dl, M + 100, y + (h - dl.length * 11.5) / 2 + 8.5, { lineHeightFactor: 1.28 });
-      y += h + 4;
-    });
-    y += 10;
-  }
-
-  /* ---- nota ---- */
-  room(26);
-  draw(C.line); doc.setLineWidth(0.6); doc.line(M, y, W - M, y); y += 12;
-  font('italic', 7.5); col(C.muted); var nl = doc.splitTextToSize(D.note, CW); doc.text(nl, M, y); y += nl.length * 9;
-  footer();
-  /* numeri di pagina «1 / N» */
-  var tot = doc.internal.getNumberOfPages();
-  for (var p = P0; p <= tot; p++) { doc.setPage(p); font('bold', 7.5); col(C.grey); doc.text((p - P0 + 1) + ' / ' + (tot - P0 + 1), W / 2, H - FOOT + 14, { align: 'center' }); }
-  return doc;
-}
-/* v0.9.39 · «Agenda da semana»: griglia aree × giorni (manhã / tarde) + linee di presenza dei formatori CCM.
-   Una pagina A4 orizzontale: se non entra, prima testo più piccolo e titoli su meno righe, poi pagine in più. */
-function prBuildAgendaPdf(jsPDF, D) {
-  var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: prPageFmt(), compress: true });
-  var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-  var M = 18, A = D.assets || {};
-  var C = { red: [139, 0, 0], ink: [26, 26, 26], grey: [85, 85, 85], muted: [125, 133, 139], line: [214, 219, 223], cell: [246, 247, 248],
-    pink: [251, 236, 236], pinkB: [236, 196, 196], white: [255, 255, 255] };
-  var PAL = {
-    CARD: [[37, 99, 170], [229, 238, 250]], CS: [[170, 30, 38], [251, 233, 233]], 'ICU-AN': [[28, 118, 70], [228, 243, 234]],
-    'NUR-CL': [[108, 62, 160], [240, 232, 248]], 'NUR-COORD': [[0, 122, 134], [224, 243, 245]], PERF: [[190, 116, 0], [253, 242, 220]],
-    IMG: [[88, 64, 168], [236, 232, 249]], ACLS: [[200, 60, 20], [252, 236, 228]], BLS: [[200, 60, 20], [252, 236, 228]], GESTAO: [[80, 86, 92], [239, 241, 242]]
-  };
-  var TYC = { 'Teórica': null, 'Prática': [17, 128, 74], 'Avaliação': [126, 70, 160], 'Reunião': [90, 96, 102] };
-  var col = function (c) { doc.setTextColor(c[0], c[1], c[2]); };
-  var fill = function (c) { doc.setFillColor(c[0], c[1], c[2]); };
-  var draw = function (c) { doc.setDrawColor(c[0], c[1], c[2]); };
-  var font = function (st, sz) { doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); };
-  var img = function (k, x, y, h) { var a = A[k]; if (!a) return 0; try { doc.addImage(a.d, a.t, x, y, h * a.r, h, k, 'FAST'); } catch (e) {} return h * a.r; };
-  var fit = function (k, h, maxW) { var a = A[k]; if (!a) return { h: 0, w: 0 }; var w = Math.min(h * a.r, maxW); return { h: w / a.r, w: w }; };
-  var pal = function (k) { return PAL[k] || PAL.GESTAO; };
-
-  var nd = D.days.length, LAB = 84, GX = M + LAB, GW = W - M - GX, DW = GW / nd, HW = DW / 2;
-  var FOOT = 30, TOPY = 42;
-  /* testo che entra in larghezza w su al massimo n righe (… se taglia) */
-  function lines(txt, w, n) {
-    var l = doc.splitTextToSize(String(txt || ''), w);
-    if (l.length > n) { l = l.slice(0, n); var s = l[n - 1]; while (s.length > 1 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); l[n - 1] = s.replace(/[\s,;·–-]+$/, '') + '…'; }
-    return l;
-  }
-  /* misure con un dato corpo (fs) e righe massime del titolo (mx) */
-  function measure(fs, mx) {
-    var pad = 2.5, iw = HW - 2 * pad - 5, lh = fs * 1.13;
-    var cardH = function (it) {
-      if (it.toj) return fs + 8;
-      font('bold', fs); var tl = lines(it.ti, iw, mx);
-      return 3 + (fs - 1.2) + 1.5 + tl.length * lh + 2.5;
-    };
-    var rows = D.rows.map(function (r) {
-      var mxCell = 0, cards = {};
-      for (var d = 0; d < nd; d++) ['M', 'T'].forEach(function (h) {
-        var list = r.cells[d + h] || [], hh = pad, out = [], room = 3;
-        list.forEach(function (it, i) { if (i < room || list.length === room + 1) { var ch = cardH(it); out.push({ it: it, h: ch }); hh += ch + 2; } });
-        var more = list.length - out.length;
-        if (more > 0) hh += fs + 2;
-        cards[d + h] = { list: out, more: more };
-        if (hh > mxCell) mxCell = hh;
-      });
-      var ph = r.people.length * (fs + 5.5);
-      var lab = 10 + (doc.splitTextToSize(r.name, LAB - 12).length) * 8;
-      return { r: r, cards: cards, gridH: Math.max(mxCell + pad, r.n ? 22 : 6), h: Math.max(Math.max(mxCell + pad, r.n ? 22 : 6) + ph + 4, lab) };
-    });
-    return { fs: fs, mx: mx, rows: rows, total: rows.reduce(function (s, x) { return s + x.h + 2; }, 0) };
-  }
-  var page = 0;
-  function header() {
-    page++;
-    var t = A.top; if (t) doc.addImage(t.d, t.t, 0, 0, W, W / t.r, 'top', 'FAST');
-    var pg = fit('progetto', 22, 170); img('progetto', M, 10 + (22 - pg.h) / 2, pg.h);
-    var sp = fit('sponsor', 22, 130); img('sponsor', W - M - sp.w, 10 + (22 - sp.h) / 2, sp.h);
-    font('bold', 14); col(C.ink); doc.text('Agenda da semana', W / 2, 21, { align: 'center' });
-    font('normal', 8.5); col(C.grey); doc.text(D.week + (page > 1 ? ' · continuação' : ''), W / 2, 32, { align: 'center' });
-  }
-  function footer() {
-    var pw = A.partner ? 16 * A.partner.r : 0; img('partner', W - M - pw, H - FOOT + 2, 16);
-    var b = A.bottom; if (b) doc.addImage(b.d, b.t, 0, H - 10, W, 10, 'bottom', 'FAST');
-    font('normal', 6.5); col(C.muted);
-    var fy = H - FOOT + 10, s0 = 'CHDCP Conecta · ' + D.stamp + ' · pág. ' + page;
-    doc.text(s0, M, fy);
-    var x = M + doc.getTextWidth(s0) + 16;
-    fill([229, 238, 250]); draw([37, 99, 170]); doc.setLineWidth(0.5); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); x += 22;
-    doc.text('formador CCM em Luanda (dias efectivos)', x, fy); x += doc.getTextWidth('formador CCM em Luanda (dias efectivos)') + 12;
-    fill(C.muted); doc.triangle(x, fy - 5.5, x, fy + 0.5, x + 4.5, fy - 2.5, 'F'); x += 8;
-    doc.text('chega / parte durante a semana', x, fy); x += doc.getTextWidth('chega / parte durante a semana') + 12;
-    fill([244, 245, 246]); draw(C.line); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); x += 22;
-    doc.text('missão ainda prevista', x, fy); x += doc.getTextWidth('missão ainda prevista') + 14;
-    [['Teórica', null], ['Prática', TYC['Prática']], ['Avaliação', TYC['Avaliação']], ['Reunião', TYC['Reunião']]].forEach(function (t) {
-      fill(t[1] || [37, 99, 170]); doc.rect(x, fy - 6, 2, 7.5, 'F'); x += 5; doc.text(t[0] + (t[1] ? '' : ' (cor da área)'), x, fy); x += doc.getTextWidth(t[0] + (t[1] ? '' : ' (cor da área)')) + 9;
-    });
-  }
-  function kpis(y) {
-    var n = D.kpi.length, gap = 6, w = (W - 2 * M - gap * (n - 1)) / n, h = 20;
-    D.kpi.forEach(function (k, i) {
-      var x = M + i * (w + gap);
-      fill(C.pink); draw(C.pinkB); doc.setLineWidth(0.5); doc.roundedRect(x, y, w, h, 4, 4, 'FD');
-      font('bold', 12); col(C.red); var s = String(k[0]); doc.text(s, x + 8, y + 14);
-      var sw = doc.getTextWidth(s);
-      font('normal', 7.5); col(C.grey); doc.text(lines(k[1], w - sw - 20, 1)[0], x + 14 + sw, y + 13.2);
-    });
-    return y + h + 6;
-  }
-  function dayHead(y) {
-    D.days.forEach(function (d, i) {
-      var x = GX + i * DW;
-      font('bold', 10); col(C.red); doc.text(d.label, x + DW / 2, y + 9, { align: 'center' });
-      font('normal', 6); col(C.muted); doc.text('manhã', x + HW / 2, y + 17, { align: 'center' }); doc.text('tarde', x + HW + HW / 2, y + 17, { align: 'center' });
-      draw(C.red); doc.setLineWidth(0.8); doc.line(x + 2, y + 19, x + DW - 2, y + 19);
-    });
-    return y + 22;
-  }
-  /* scelta del corpo: una pagina se possibile */
-  var avail = H - FOOT - 4 - (TOPY + 26 + 22);
-  var tries = [[7.6, 3], [7.4, 3], [7.2, 3], [7, 3], [6.8, 3], [6.6, 3], [7, 2], [6.6, 2], [6.2, 2], [5.8, 2]], m = null;
-  for (var ti = 0; ti < tries.length; ti++) { m = measure(tries[ti][0], tries[ti][1]); if (m.total <= avail) break; }
-  /* non entra in una pagina neanche piccolo: meglio leggibile su più pagine */
-  if (m.total > avail) m = measure(7.2, 3);
-  var fs = m.fs, mx = m.mx, pad = 2.5, iw = HW - 2 * pad - 5, lh = fs * 1.13;
-
-  function drawRow(R, y) {
-    var r = R.r, p = pal(r.area), c0 = p[0], c1 = p[1];
-    /* etichetta dell'area */
-    fill(c0); doc.rect(M, y, 3, R.h, 'F');
-    fill([248, 248, 249]); doc.rect(M + 3, y, LAB - 7, R.h, 'F');
-    font('bold', r.area === 'GESTAO' ? 9 : 10.5); col(c0); doc.text(r.area === 'GESTAO' ? 'Gestão' : r.area, M + 8, y + 13);
-    font('normal', 6.5); col(C.grey); doc.text(doc.splitTextToSize(r.area === 'GESTAO' ? 'Procedimentos, reuniões, outras áreas' : r.name, LAB - 14), M + 8, y + 22);
-    /* celle */
-    for (var d = 0; d < nd; d++) ['M', 'T'].forEach(function (h, hi) {
-      var x = GX + d * DW + hi * HW, cell = R.cards[d + h];
-      fill(C.cell); doc.rect(x + 1, y, HW - 2, R.gridH, 'F');
-      var yy = y + pad;
-      cell.list.forEach(function (o) {
-        var it = o.it, cx = x + pad, cw = HW - 2 * pad;
-        if (it.toj) {
-          fill(c1); doc.roundedRect(cx, yy, cw, o.h, 2.5, 2.5, 'F');
-          font('bold', fs); col(c0); doc.text('TOJ no serviço' + (it.n > 1 ? ' ×' + it.n : ''), cx + cw / 2, yy + fs + 0.5, { align: 'center' });
-          font('normal', fs - 1); doc.text(it.t || 'sem hora', cx + cw / 2, yy + 2 * fs + 0.5, { align: 'center' });
-        } else {
-          fill(C.white); draw(C.line); doc.setLineWidth(0.4); doc.roundedRect(cx, yy, cw, o.h, 2, 2, 'FD');
-          var bc = TYC[it.ty] || c0; fill(bc); doc.rect(cx, yy + 0.6, 2, o.h - 1.2, 'F');
-          font('normal', fs - 1.2); col(C.muted);
-          var ty = it.ty === 'Prática' || it.ty === 'Avaliação' ? it.ty : '';
-          var cand = [it.t + (it.tag ? ' · ' + it.tag : '') + (ty ? ' · ' + ty : ''), it.t + (it.tag ? ' · ' + it.tag : ''), it.t];
-          var tline = cand.filter(function (x) { return doc.getTextWidth(x) <= cw - 7; })[0] || it.t;
-          doc.text(tline, cx + 5, yy + 2.5 + fs - 1.6);
-          font('bold', fs); col(C.ink);
-          var tl = lines(it.ti, iw, mx);
-          doc.text(tl, cx + 5, yy + 3 + fs - 1.2 + 1.5 + fs * 0.9, { lineHeightFactor: 1.13 });
-        }
-        yy += o.h + 2;
-      });
-      if (cell.more > 0) { font('italic', fs - 0.5); col(C.grey); doc.text('+ ' + cell.more + ' outra(s)', x + pad + 2, yy + fs - 0.5); }
-    });
-    /* linee di presenza */
-    var py = y + R.gridH + 2.5, ph = fs + 3.5;
-    r.people.forEach(function (pp) {
-      var x1 = GX + pp.f * DW + 2, x2 = GX + (pp.t + 1) * DW - 2;
-      fill(pp.tent ? [244, 245, 246] : c1); draw(pp.tent ? C.line : c0); doc.setLineWidth(0.6);
-      doc.roundedRect(x1, py, x2 - x1, ph, ph / 2, ph / 2, 'FD');
-      var tx = x1 + 6;
-      if (pp.arr) { fill(pp.tent ? C.muted : c0); doc.triangle(x1 + 4, py + 1.5, x1 + 4, py + ph - 1.5, x1 + 8.5, py + ph / 2, 'F'); tx = x1 + 11; }
-      if (pp.dep) { fill(pp.tent ? C.muted : c0); doc.triangle(x2 - 8.5, py + 1.5, x2 - 8.5, py + ph - 1.5, x2 - 4, py + ph / 2, 'F'); }
-      font('bold', fs - 0.6); col(pp.tent ? C.muted : c0);
-      doc.text(lines(pp.n + (pp.role ? ' · ' + pp.role : ''), x2 - tx - 10, 1)[0], tx, py + ph - 2.2);
-      py += fs + 5.5;
-    });
-  }
-
-  header(); var y = kpis(TOPY); y = dayHead(y);
-  if (!D.rows.length) { font('normal', 10); col(C.grey); doc.text('Sem actividades nesta semana.', W / 2, y + 30, { align: 'center' }); }
-  m.rows.forEach(function (R) {
-    if (y + R.h > H - FOOT - 4) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
-    drawRow(R, y); y += R.h + 2;
-  });
-  if (!D.msOk) { font('italic', 6.5); col(C.muted); doc.text('Plano de missões não disponível: sem linhas de presença.', M, Math.min(y + 8, H - FOOT - 2)); }
-  footer();
-  return doc;
-}
-/* v0.9.40 · Presenças do mês: Gantt delle presenze CCM a Luanda (A4 orizzontale; più pagine se le persone non entrano)
-   v0.9.42: niente blocco in fondo, Gantt a tutta pagina, barre piene nel colore dell'area, «A definir» per i TBD,
-   sezione separata «Tradutores e apoio à missão» (LSS) sotto una linea netta */
-function prBuildPresencePdf(jsPDF, D) {
-  var doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: prPageFmt(), compress: true });
-  var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 18, A = D.assets || {};
-  var C = { red: [139, 0, 0], ink: [26, 26, 26], grey: [85, 85, 85], muted: [125, 133, 139], line: [214, 219, 223],
-    pink: [251, 236, 236], pinkB: [236, 196, 196], we: [236, 237, 239], hol: [222, 224, 228], orange: [214, 120, 0] };
-  var PAL = {
-    CARD: [[37, 99, 170], [229, 238, 250]], CS: [[170, 30, 38], [251, 233, 233]], 'ICU-AN': [[28, 118, 70], [228, 243, 234]],
-    'NUR-CL': [[108, 62, 160], [240, 232, 248]], 'NUR-COORD': [[0, 122, 134], [224, 243, 245]], PERF: [[190, 116, 0], [253, 242, 220]],
-    IMG: [[88, 64, 168], [236, 232, 249]], ACLS: [[200, 60, 20], [252, 236, 228]], BLS: [[200, 60, 20], [252, 236, 228]], GESTAO: [[80, 86, 92], [239, 241, 242]], LSS: [[121, 85, 72], [241, 235, 232]]
-  };
-  var col = function (c) { doc.setTextColor(c[0], c[1], c[2]); }, fill = function (c) { doc.setFillColor(c[0], c[1], c[2]); },
-    draw = function (c) { doc.setDrawColor(c[0], c[1], c[2]); }, font = function (st, sz) { doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); };
-  var img = function (k, x, y, h) { var a = A[k]; if (!a) return 0; try { doc.addImage(a.d, a.t, x, y, h * a.r, h, k, 'FAST'); } catch (e) {} return h * a.r; };
-  var fit = function (k, h, maxW) { var a = A[k]; if (!a) return { h: 0, w: 0 }; var w = Math.min(h * a.r, maxW); return { h: w / a.r, w: w }; };
-  function cut(s, w) { s = String(s || ''); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); return s.replace(/[\s,;·–-]+$/, '') + '…'; }
-  var nd = D.days.length, LAB = 150, GX = M + LAB, GW = W - M - GX, DW = GW / nd, FOOT = 30, TOPY = 42, page = 0;
-  var people = D.people || [];
-
-  function header() {
-    page++;
-    var t = A.top; if (t) doc.addImage(t.d, t.t, 0, 0, W, W / t.r, 'top', 'FAST');
-    var pg = fit('progetto', 22, 170); img('progetto', M, 10 + (22 - pg.h) / 2, pg.h);
-    var sp = fit('sponsor', 22, 130); img('sponsor', W - M - sp.w, 10 + (22 - sp.h) / 2, sp.h);
-    font('bold', 14); col(C.ink); doc.text('Presenças CCM em Luanda', W / 2, 21, { align: 'center' });
-    font('normal', 8.5); col(C.grey); doc.text(D.month + (page > 1 ? ' · continuação' : ''), W / 2, 32, { align: 'center' });
-  }
-  function footer() {
-    var pw = A.partner ? 16 * A.partner.r : 0; img('partner', W - M - pw, H - FOOT + 2, 16);
-    var b = A.bottom; if (b) doc.addImage(b.d, b.t, 0, H - 10, W, 10, 'bottom', 'FAST');
-    font('normal', 6.5); col(C.muted);
-    var fy = H - FOOT + 10, s0 = 'CHDCP Conecta · Masterplan Missioni · ' + D.stamp + ' · pág. ' + page, x = M;
-    doc.text(s0, x, fy); x += doc.getTextWidth(s0) + 14;
-    fill([37, 99, 170]); draw([37, 99, 170]); doc.setLineWidth(0.5); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); x += 22;
-    doc.text('missão confirmada', x, fy); x += doc.getTextWidth('missão confirmada') + 10;
-    fill([229, 238, 250]); draw([37, 99, 170]); doc.setLineDashPattern([2, 1.5], 0); doc.roundedRect(x, fy - 5.5, 18, 7, 3.5, 3.5, 'FD'); doc.setLineDashPattern([], 0); x += 22;
-    doc.text('missão prevista (A definir = sem nome)', x, fy); x += doc.getTextWidth('missão prevista (A definir = sem nome)') + 10;
-    fill(C.muted); doc.triangle(x, fy - 5.5, x, fy + 0.5, x + 4.5, fy - 2.5, 'F'); x += 8; doc.text('chegada / partida', x, fy); x += doc.getTextWidth('chegada / partida') + 10;
-    doc.triangle(x + 4.5, fy - 5.5, x + 4.5, fy + 0.5, x, fy - 2.5, 'F'); x += 8; doc.text('continua antes / depois do mês', x, fy); x += doc.getTextWidth('continua antes / depois do mês') + 10;
-    fill(C.we); doc.rect(x, fy - 6, 9, 7.5, 'F'); x += 12; doc.text('fim-de-semana', x, fy); x += doc.getTextWidth('fim-de-semana') + 8;
-    fill(C.hol); doc.rect(x, fy - 6, 9, 7.5, 'F'); x += 12; doc.text('feriado', x, fy);
-  }
-  function kpis(y) {
-    var n = D.kpi.length, gap = 6, kw = (W - 2 * M - gap * (n - 1)) / n;
-    D.kpi.forEach(function (k, i) {
-      var x = M + i * (kw + gap);
-      fill(C.pink); draw(C.pinkB); doc.setLineWidth(0.5); doc.roundedRect(x, y, kw, 26, 4, 4, 'FD');
-      font('bold', 13); col(C.red); doc.text(String(k[0]), x + 8, y + 17.5); var sw = doc.getTextWidth(String(k[0]));
-      font('normal', 6.8); col(C.grey); var ll = doc.splitTextToSize(k[1], kw - sw - 18).slice(0, 2); doc.text(ll, x + 14 + sw, y + (ll.length > 1 ? 11 : 15.5), { lineHeightFactor: 1.15 });
-    });
-    return y + 33;
-  }
-  function dayHead(y) {
-    D.days.forEach(function (d, i) {
-      var x = GX + i * DW;
-      if (d.we || d.hol) { fill(d.hol ? C.hol : C.we); doc.rect(x, y, DW, 20, 'F'); }
-      font('bold', 8); col(d.we || d.hol ? C.muted : C.red); doc.text(String(d.n), x + DW / 2, y + 9, { align: 'center' });
-      font('normal', 5.6); col(C.muted); doc.text(d.w, x + DW / 2, y + 17, { align: 'center' });
-    });
-    draw(C.red); doc.setLineWidth(0.8); doc.line(GX, y + 21, W - M, y + 21);
-    font('bold', 7); col(C.grey); doc.text('Pessoa', M + 8, y + 17); doc.text('Área', M + LAB - 32, y + 17);
-    return y + 24;
-  }
-  var WB_H = (D.weeks && D.weeks.length) ? 19 : 0;
-  var top1 = TOPY + 33 + 24 + WB_H, bottom = H - FOOT - 6, SEC_H = 20;
-  var hasLss = people.some(function (p) { return p.sec === 'LSS'; });
-  var avail1 = bottom - top1 - (hasLss ? SEC_H : 0);
-  var rowH = people.length ? Math.max(14, Math.min(26, avail1 / people.length)) : 20;
-  var sz = Math.min(7.2, rowH * 0.42);
-  function drawPerson(p, idx, y) {
-    var pl = PAL[p.area] || PAL.GESTAO, c0 = pl[0], c1 = pl[1];
-    if (idx % 2 === 0) { fill([250, 250, 251]); doc.rect(M, y, W - 2 * M, rowH, 'F'); }
-    D.days.forEach(function (d, i) { if (d.we || d.hol) { fill(d.hol ? C.hol : C.we); doc.rect(GX + i * DW, y, DW, rowH, 'F'); } });
-    fill(c0); doc.rect(M, y, 3, rowH, 'F');
-    var two = rowH >= 17 && p.role;
-    font(p.tbd ? 'bolditalic' : 'bold', sz); col(p.tbd ? C.muted : C.ink); doc.text(cut(p.n, LAB - 50), M + 8, y + rowH / 2 + (two ? 1 : 2.4));
-    if (two) { font('normal', sz - 1.4); col(C.muted); doc.text(cut(p.role, LAB - 50), M + 8, y + rowH / 2 + sz - 0.5); }
-    font('bold', sz - 0.6); col(c0); doc.text(p.area === 'GESTAO' ? 'Gestão' : p.area === 'LSS' ? 'Apoio' : p.area, M + LAB - 32, y + rowH / 2 + 2.4);
-    if (p.area === 'GESTAO' && rowH >= 17) { font('normal', sz - 2); col(C.muted); doc.text('fora dos totais', M + LAB - 32, y + rowH / 2 + sz - 0.5); }
-    p.st.forEach(function (s) {
-      var x1 = GX + s.f * DW + 1.5, x2 = GX + (s.t + 1) * DW - 1.5, h = Math.max(8, Math.min(rowH - 6, 16)), by = y + (rowH - h) / 2;
-      /* confermata: barra piena nel colore dell'area; prevista: tratteggiata, chiara */
-      fill(s.tent ? [255, 255, 255] : c0); draw(c0); doc.setLineWidth(0.8);
-      if (s.tent) { fill(c1); doc.setLineDashPattern([2.2, 1.6], 0); }
-      doc.roundedRect(x1, by, x2 - x1, h, h / 2, h / 2, 'FD'); doc.setLineDashPattern([], 0);
-      var tx, ec = s.tent ? c0 : [255, 255, 255], tr = Math.min(1.5, h / 5);
-      fill(ec);
-      if (x2 - x1 < 22) { tx = x2; } /* barra corta (1–2 giorni): niente frecce */
-      else if (s.from) { doc.triangle(x1 + 6, by + tr, x1 + 6, by + h - tr, x1 + 1.5, by + h / 2, 'F'); tx = x1 + 9; }
-      else { doc.triangle(x1 + 4, by + tr, x1 + 4, by + h - tr, x1 + 8.5, by + h / 2, 'F'); tx = x1 + 11; }
-      if (x2 - x1 < 22) {}
-      else if (s.to) doc.triangle(x2 - 6, by + tr, x2 - 6, by + h - tr, x2 - 1.5, by + h / 2, 'F');
-      else doc.triangle(x2 - 8.5, by + tr, x2 - 8.5, by + h - tr, x2 - 4, by + h / 2, 'F');
-      font('bold', sz - 0.8); col(ec);
-      /* etichetta dentro la barra; se non entra, fuori (a destra, o a sinistra a fine mese) nel colore dell'area */
-      var lw = doc.getTextWidth(s.lab);
-      if (lw <= x2 - tx - 11) doc.text(s.lab, tx, by + h / 2 + 2.3);
-      else {
-        col(c0);
-        if (x2 + 4 + lw <= W - M) doc.text(s.lab, x2 + 4, by + h / 2 + 2.3);
-        else if (x1 - 4 - lw >= GX) doc.text(s.lab, x1 - 4, by + h / 2 + 2.3, { align: 'right' });
-        else if (x2 - tx - 11 > 14) { col(ec); doc.text(cut(s.lab, x2 - tx - 11), tx, by + h / 2 + 2.3); }
-      }
-    });
-  }
-  /* v0.9.46 · fascia «Staff por semana»: persone CCM per settimana; settimana cirurgica evidenziata;
-     le settimane che appartengono al mese vicino (giovedì fuori dal mese) sono più chiare */
-  function weekBand(y) {
-    font('bold', 6.8); col(C.red); doc.text('Staff por semana', M + 8, y + 11);
-    font('normal', 5.6); col(C.muted); doc.text('staff clínico', M + 8 + doc.getTextWidth('Staff por semana') + 30, y + 11);
-    (D.weeks || []).forEach(function (w) {
-      var x1 = GX + w.f * DW + 1.5, x2 = GX + (w.t + 1) * DW - 1.5, h = 14;
-      /* v0.9.48: confermate piene; solo previste = bordo tratteggiato e «prev.» */
-      var surg = w.surg && w.own, prevOnly = w.nc === 0 && w.n > 0, nc = w.nc == null ? w.n : w.nc;
-      var f = !w.own ? [248, 249, 250] : surg ? C.pink : [240, 242, 244], d = surg ? C.pinkB : C.line;
-      fill(prevOnly ? [255, 255, 255] : f); draw(d); doc.setLineWidth(0.5); if (prevOnly) doc.setLineDashPattern([2, 1.5], 0);
-      doc.roundedRect(x1, y + 1, x2 - x1, h, 3, 3, 'FD'); doc.setLineDashPattern([], 0);
-      var who = nc === w.n ? w.n + (w.n === 1 ? ' pessoa' : ' pessoas') : nc ? nc + ' + ' + (w.n - nc) + ' prev.' : w.n + (w.n === 1 ? ' prevista' : ' previstas');
-      var t = who + (surg ? ' · cirúrgica' : '');
-      font(surg ? 'bold' : 'normal', 6.6); col(!w.own ? [175, 180, 185] : surg ? C.red : C.ink);
-      var tw = x2 - x1 - 6; if (doc.getTextWidth(t) > tw) t = (nc === w.n ? String(w.n) : nc + '+' + (w.n - nc)) + (surg ? ' · cir.' : '');
-      if (doc.getTextWidth(t) <= tw + 4) doc.text(t, (x1 + x2) / 2, y + 10.5, { align: 'center' });
-    });
-    return y + WB_H;
-  }
-  /* linea netta + titolo della sezione LSS */
-  function section(y) {
-    draw(C.ink); doc.setLineWidth(1.6); doc.line(M, y + 4, W - M, y + 4);
-    font('bold', 8); col(C.ink); doc.text('Tradutores e apoio à missão', M + 8, y + 15);
-    font('normal', 6.4); col(C.muted); doc.text('tradutores, assistente e coordenação no país · fora dos totais', M + 8 + doc.getTextWidth('Tradutores e apoio à missão  ') + 30, y + 15);
-    return y + SEC_H;
-  }
-  header(); var y = kpis(TOPY); y = dayHead(y); if (WB_H) y = weekBand(y);
-  if (!people.length) { font('normal', 10); col(C.grey); doc.text(D.msOk ? 'Sem presenças CCM em Luanda neste mês.' : 'Plano de missões não disponível.', W / 2, y + 30, { align: 'center' }); y += 50; }
-  var inLss = false, zebra = 0;
-  people.forEach(function (p) {
-    if (p.sec === 'LSS' && !inLss) {
-      inLss = true; zebra = 0;
-      if (y + SEC_H + rowH > bottom) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
-      y = section(y);
-    }
-    if (y + rowH > bottom) { footer(); doc.addPage(); header(); y = dayHead(TOPY); }
-    drawPerson(p, zebra++, y); y += rowH;
-  });
-  draw(C.line); doc.setLineWidth(0.4); doc.line(M, y, W - M, y);
-  footer();
-  return doc;
-}
-function prBuildPdf(jsPDF, D) {
-  if (D.kind === 'PRESENCE') return prBuildPresencePdf(jsPDF, D);
-  if (D.kind === 'AREA') return prBuildAreaPdf2(jsPDF, D);
-  if (D.kind === 'AGENDA') return prBuildAgendaPdf(jsPDF, D);
-  var land = D.kind === 'SUMMARY';
-  var doc = new jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'pt', format: land ? prPageFmt() : 'a4', compress: true });
-  var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-  var M = 36, TOP = 0, A = D.assets || {};
-  var C = { red: [139, 0, 0], ink: [26, 26, 26], grey: [85, 85, 85], muted: [120, 128, 134], line: [217, 222, 226], soft: [251, 236, 236], head: [246, 236, 235], zebra: [248, 249, 250], ok: [17, 128, 74], wait: [164, 106, 0] };
-  var col = function (c) { doc.setTextColor(c[0], c[1], c[2]); };
-  var fill = function (c) { doc.setFillColor(c[0], c[1], c[2]); };
-  var draw = function (c) { doc.setDrawColor(c[0], c[1], c[2]); };
-  var font = function (st, sz) { doc.setFont('helvetica', st || 'normal'); doc.setFontSize(sz); };
-  var img = function (k, x, y, h, w) { var a = A[k]; if (!a) return 0; var ww = w || h * a.r, hh = w ? w / a.r : h; try { doc.addImage(a.d, a.t, x, y, ww, hh, k, 'FAST'); } catch (e) { return 0; } return ww; };
-  var FOOT = 58, y = 0, page = 0;
-
-  /* intestazione: striscia, logo del progetto a sinistra, sponsor a destra (solo 1.ª pagina più grande) */
-  function header(first) {
-    page++;
-    img('top', 0, 0, 0, W);
-    /* loghi adattati alla larghezza: progetto al massimo 55%, sponsor 36% della pagina utile */
-    var fit = function (k, h, maxW) { var a = A[k]; if (!a) return { h: 0, w: 0 }; var w = Math.min(h * a.r, maxW); return { h: w / a.r, w: w }; };
-    if (first) {
-      var pg = fit('progetto', 40, (W - 2 * M) * 0.55), sp = fit('sponsor', 40, (W - 2 * M) * 0.36);
-      img('progetto', M, 20 + (40 - pg.h) / 2, pg.h);
-      img('sponsor', W - M - sp.w, 20 + (40 - sp.h) / 2, sp.h);
-      y = 82;
-    } else {
-      var p2 = fit('progetto', 18, (W - 2 * M) * 0.4);
-      img('progetto', M, 14, p2.h);
-      y = 58;
-    }
-  }
-  /* piè di pagina: loghi partner a destra, striscia grigia, numero e data */
-  function footer() {
-    var pw = A.partner ? 26 * A.partner.r : 0;
-    img('partner', W - M - pw, H - FOOT + 4, 26);
-    img('bottom', 0, H - 22, 0, W);
-    font('normal', 7.5); col(C.muted);
-    doc.text('CHDCP Conecta · ' + D.stamp + ' · pág. ' + page, M, H - FOOT + 20);
-  }
-  function newPage() { footer(); doc.addPage(); header(false); }
-  function room(h) { if (y + h > H - FOOT - 8) { newPage(); return true; } return false; }
-  function title(t, sub) {
-    font('bold', land ? 22 : 18); col(C.ink); doc.text(t, M, y + 4); y += land ? 20 : 17;
-    if (sub) { font('normal', 10.5); col(C.grey); doc.text(sub, M, y + 2); y += 12; }
-    draw(C.red); doc.setLineWidth(1.2); doc.line(M, y + 2, W - M, y + 2); y += 14;
-  }
-  function section(t, need) { room(need || 34); font('bold', 10); col(C.red); doc.text(t.toUpperCase(), M, y + 8); y += 16; }
-  /* tabella con colonne in frazioni della larghezza, righe che vanno a capo, intestazione ripetuta a cambio pagina */
-  function table(cols, rows, opt) {
-    opt = opt || {};
-    var tw = W - 2 * M, fs = opt.fs || 8.5, lh = fs * 1.22, pad = 4;
-    var ws = cols.map(function (c) { return c[1] * tw; });
-    function headRow() {
-      fill(C.head); doc.rect(M, y, tw, 16, 'F');
-      font('bold', 7.5); col(C.red);
-      var x = M; cols.forEach(function (c, i) { doc.text(String(c[0]).toUpperCase(), x + pad, y + 11); x += ws[i]; });
-      y += 16;
-    }
-    room(16 + lh + 2 * pad); headRow();
-    rows.forEach(function (r, ri) {
-      font('normal', fs);
-      var cells = r.map(function (v, i) { return doc.splitTextToSize(String(v == null ? '' : v), ws[i] - 2 * pad); });
-      var h = Math.max.apply(null, cells.map(function (c) { return c.length; })) * lh + 2 * pad;
-      if (y + h > H - FOOT - 8) { newPage(); headRow(); }
-      if (ri % 2 === 1) { fill(C.zebra); doc.rect(M, y, tw, h, 'F'); }
-      draw(C.line); doc.setLineWidth(0.4); doc.line(M, y + h, M + tw, y + h);
-      var x = M;
-      cells.forEach(function (c, i) {
-        var st = opt.bold && opt.bold.indexOf(i) >= 0 ? 'bold' : 'normal';
-        font(st, fs); col(opt.colorOf ? (opt.colorOf(r, i) || C.ink) : C.ink);
-        doc.text(c, x + pad, y + pad + fs * 0.92, { lineHeightFactor: 1.22 });
-        x += ws[i];
-      });
-      y += h;
-    });
-    y += 10;
-  }
-  var stateCol = function (s) { return s === 'APROVADO' ? C.ok : s === 'EM VALIDAÇÃO' ? C.wait : C.muted; };
-  var stateTxt = function (s) { return s === 'APROVADO' ? 'Aprovado' : s === 'EM VALIDAÇÃO' ? 'Em validação' : 'Sem plano'; };
-
-  header(true);
-  if (land) {
-    title('Resumo da semana', D.monTxt + ' – ' + D.sunTxt);
-    /* riquadri con i numeri (leggeri: fondo rosa chiaro, numero rosso) */
-    var n = D.kpi.length, gap = 10, cw = (W - 2 * M - gap * (n - 1)) / n, ch = 62;
-    D.kpi.forEach(function (k, i) {
-      var x = M + i * (cw + gap);
-      fill(C.soft); draw([240, 205, 205]); doc.setLineWidth(0.6); doc.roundedRect(x, y, cw, ch, 6, 6, 'FD');
-      font('bold', 24); col(C.red); doc.text(String(k[0]), x + 12, y + 30);
-      font('normal', 8.5); col(C.grey); doc.text(doc.splitTextToSize(k[1], cw - 24), x + 12, y + 46);
-    });
-    y += ch + 18;
-    section('Por área');
-    table([['Área', 0.1], ['Actividades', 0.1], ['Aulas', 0.08], ['TOJ', 0.07], ['Detailed Plan', 0.25], ['Formadores', 0.4]],
-      D.areas.map(function (a) { return [a.area, a.acts, a.lessons, a.toj, stateTxt(a.plan) + (a.by ? '\n' + a.by : ''), a.trainers]; }),
-      { fs: 9, bold: [0], colorOf: function (r, i) { return i === 4 ? stateCol(D.areas.filter(function (a) { return a.area === r[0]; })[0].plan) : null; } });
-    if (!D.dpOk) { font('italic', 8); col(C.muted); doc.text('Detailed Plan: estado dos planos indisponível (o Hub ainda não tem DP_PLANS).', M, y); y += 12; }
-    /* dettaglio giorno per giorno, da pagina nuova */
-    newPage();
-    title('Detalhe da semana', D.monTxt + ' – ' + D.sunTxt);
-    if (!D.days.length) { font('normal', 10); col(C.grey); doc.text('Sem actividades nesta semana.', M, y + 6); y += 16; }
-    D.days.forEach(function (d) {
-      section(d.label, 70);
-      table([['Hora', 0.1], ['Área', 0.09], ['Actividade', 0.4], ['Formador', 0.21], ['Local', 0.2]], d.rows, { fs: 8.5, bold: [0] });
-    });
-  } else {
-    title('Plano de formação da semana · ' + D.area, D.monTxt + ' – ' + D.sunTxt);
-    font('normal', 9.5); col(C.ink); doc.text('Detailed Plan: ', M, y);
-    var lw = doc.getTextWidth('Detailed Plan: ');
-    font('bold', 9.5); col(stateCol(D.planState)); doc.text(stateTxt(D.planState), M + lw, y);
-    y += 12;
-    D.plans.forEach(function (p) { font('normal', 8.5); col(C.grey); var l = doc.splitTextToSize(p, W - 2 * M); doc.text(l, M, y); y += l.length * 10.5; });
-    y += 8;
-    section('Programa', 70);
-    table([['Dia', 0.15], ['Hora', 0.11], ['Actividade', 0.36], ['Local', 0.2], ['Formador', 0.18]],
-      D.prog.length ? D.prog : [['', '', 'Sem actividades.', '', '']], { fs: 8.5, bold: [0] });
-    section('Plano das aulas');
-    if (!D.lessons.length) {
-      font('normal', 9.5); col(C.grey);
-      doc.text(D.pending ? 'O plano desta semana ainda está em validação pelo ponto focal CCM.' : 'Sem Detailed Plan para as actividades desta semana.', M, y + 4); y += 18;
-    }
-    D.lessons.forEach(function (l) {
-      var iw = W - 2 * M - 24;
-      font('bold', 10.5); var tl = doc.splitTextToSize(l.title, iw);
-      var blocks = l.fields.map(function (f) { font(f.orig ? 'italic' : 'normal', 9); return { f: f, lines: doc.splitTextToSize(f.v, iw) }; });
-      var h = 14 + tl.length * 13 + 12 + blocks.reduce(function (s, b) { return s + 12 + b.lines.length * 11.2 + 4; }, 0) + 6;
-      if (h > H - FOOT - 70) h = H - FOOT - 70;
-      room(h + 8);
-      draw(C.line); doc.setLineWidth(0.6); doc.roundedRect(M, y, W - 2 * M, h, 6, 6, 'S');
-      fill(C.red); doc.rect(M, y + 8, 2.5, 18, 'F');
-      var yy = y + 18;
-      font('bold', 10.5); col(C.ink); doc.text(tl, M + 12, yy); yy += tl.length * 13;
-      font('normal', 8); col(C.muted); doc.text(l.meta, M + 12, yy); yy += 14;
-      blocks.forEach(function (b) {
-        if (yy > y + h - 10) return;
-        font('bold', 7.5); col(C.grey); doc.text(b.f.l.toUpperCase(), M + 12, yy); yy += 11;
-        font(b.f.orig ? 'italic' : 'normal', 9); col(b.f.orig ? C.grey : C.ink);
-        var max = Math.max(1, Math.floor((y + h - 6 - yy) / 11.2));
-        doc.text(b.lines.slice(0, max), M + 12, yy, { lineHeightFactor: 1.24 }); yy += Math.min(b.lines.length, max) * 11.2 + 5;
-      });
-      y += h + 10;
-    });
-    if (D.pending && D.lessons.length) { font('italic', 8.5); col(C.grey); doc.text('+ ' + D.pending + ' actividade(s) com plano ainda em validação.', M, y + 2); y += 14; }
-    if (D.toj.length) {
-      section('Prioridades TOJ');
-      D.toj.forEach(function (p) {
-        table([['Código', 0.16], ['Competência (' + p.period + ')', 0.84]], p.skills.map(function (s) { return [s.c, s.d]; }), { fs: 8.5, bold: [0] });
-      });
-    }
-    room(30);
-    font('italic', 7.5); col(C.muted);
-    var nl = doc.splitTextToSize(D.note, W - 2 * M); doc.text(nl, M, y + 4); y += nl.length * 9 + 6;
-  }
-  footer();
-  return doc;
 }
 var PR_JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 function prSaveBlob(blob, name) {

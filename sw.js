@@ -1,16 +1,14 @@
-/* chdcp-app · 501014e3d3 */
-var C = "chdcp-app-501014e3d3", F = ["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","favicon.png","agenda/","agenda/index.html","avaliacao/","avaliacao/index.html","avaliacao/toj.html","avaliacao/teorica.html","avaliacao/resultados.html","avaliacao/logo.png","avaliacao/star.png"];
+/* chdcp-app · e194cbd71d */
+var C = "chdcp-app-e194cbd71d", F = ["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","favicon.png","agenda/","agenda/index.html","avaliacao/","avaliacao/index.html","avaliacao/toj.html","avaliacao/teorica.html","avaliacao/resultados.html","avaliacao/logo.png","avaliacao/star.png"];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(F.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf('chdcp-') === 0 && x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
   var r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  if (r.mode === 'navigate') { e.respondWith(caches.open(C).then(function (c) { return new Promise(function (ok) {
-    var done = false, fin = function (x) { if (!done && x) { done = true; ok(x); } };
-    var hitP = c.match(r, { ignoreSearch: true });
-    var t = setTimeout(function () { hitP.then(fin); }, 4000);
-    fetch(new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' })).then(function (res) { if (res && res.ok) { c.put(r.url.split('?')[0], res.clone()); clearTimeout(t); fin(res); } else { hitP.then(function (h) { fin(h || res); }); } })
-      .catch(function () { clearTimeout(t); hitP.then(function (h) { fin(h || Response.error()); }); });
-  }); })); return; }
+  if (r.mode === 'navigate') { var cP = caches.open(C), key = r.url.split('?')[0];
+    var net = cP.then(function (c) { return fetch(new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' })).then(function (res) { if (res && res.ok) c.put(key, res.clone()); return res; }); });
+    e.waitUntil(net.catch(function () {}));
+    e.respondWith(cP.then(function (c) { return c.match(r, { ignoreSearch: true }).then(function (hit) { return hit || net.catch(function () { return Response.error(); }); }); }));
+    return; }
   e.respondWith(caches.open(C).then(function (c) { return c.match(r, { ignoreSearch: true }).then(function (hit) {
     var net = fetch(r).then(function (res) { if (res && res.ok) c.put(r.url.split('?')[0], res.clone()); return res; }).catch(function () { return hit; });
     return hit || net; }); }));
